@@ -1,43 +1,194 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-27T10:30:00Z",
+  "generatedAt": "2026-12-18T15:53:18Z",
   "title": "Design System: Blood App",
   "extensions": {
     "colorMeta": {
-      "brand": { "role": "primary", "displayName": "Carmesí de cartera", "canonical": "#d70032", "tonalRamp": ["#3d000d", "#66001a", "#8e0022", "#b0002a", "#d70032", "#ff5c7a", "#ffb3c1", "#ffe5ea"] },
-      "brand-pressed": { "role": "primary", "displayName": "Carmesí pulsado", "canonical": "#b0002a" },
-      "brand-deep": { "role": "primary", "displayName": "Carmesí nocturno", "canonical": "#8e0022" },
-      "brand-light": { "role": "primary", "displayName": "Carmesí legible", "canonical": "#ff5c7a" },
-      "blood-chip-bg": { "role": "secondary", "displayName": "Pastilla de sangre", "canonical": "#ffe2e2", "tonalRamp": ["#460809", "#82181a", "#9f0712", "#c10007", "#fb2c36", "#ffa2a2", "#ffc9c9", "#ffe2e2"] },
-      "blood-chip-text": { "role": "secondary", "displayName": "Texto de pastilla", "canonical": "#c10007" },
-      "blood-chip-text-dark": { "role": "secondary", "displayName": "Texto de pastilla (oscuro)", "canonical": "#ffa2a2" },
-      "control": { "role": "neutral", "displayName": "Gris de control", "canonical": "#f2f2f2" },
-      "ink-muted": { "role": "neutral", "displayName": "Tinta apagada", "canonical": "#484848" },
-      "ink": { "role": "neutral", "displayName": "Tinta", "canonical": "#000000" },
-      "ink-subtle": { "role": "neutral", "displayName": "Tinta suave", "canonical": "#737373" },
-      "screen": { "role": "neutral", "displayName": "Gris de sala", "canonical": "#f5f5f5", "tonalRamp": ["#0a0a0a", "#262626", "#404040", "#525252", "#737373", "#d4d4d4", "#e5e5e5", "#f5f5f5"] },
-      "surface": { "role": "neutral", "displayName": "Papel", "canonical": "#ffffff" },
-      "avatar": { "role": "neutral", "displayName": "Gris de avatar", "canonical": "#e5e5e5" },
-      "ink-dark": { "role": "neutral", "displayName": "Tinta (oscuro)", "canonical": "#fafafa" },
-      "ink-muted-dark": { "role": "neutral", "displayName": "Tinta apagada (oscuro)", "canonical": "#d4d4d4" },
-      "screen-dark": { "role": "neutral", "displayName": "Gris de sala (oscuro)", "canonical": "#0a0a0a", "tonalRamp": ["#0a0a0a", "#171717", "#262626", "#404040", "#525252", "#737373", "#a1a1a1", "#d4d4d4"] },
-      "surface-dark": { "role": "neutral", "displayName": "Papel (oscuro)", "canonical": "#171717" },
-      "control-dark": { "role": "neutral", "displayName": "Gris de control (oscuro)", "canonical": "#262626" },
-      "control-pressed-dark": { "role": "neutral", "displayName": "Control pulsado (oscuro)", "canonical": "#404040" }
+      "brand": {
+        "role": "primary",
+        "displayName": "Carmesí de cartera",
+        "canonical": "#d70032",
+        "tonalRamp": [
+          "#3d000d",
+          "#66001a",
+          "#8e0022",
+          "#b0002a",
+          "#d70032",
+          "#ff5c7a",
+          "#ffb3c1",
+          "#ffe5ea"
+        ]
+      },
+      "brand-pressed": {
+        "role": "primary",
+        "displayName": "Carmesí pulsado",
+        "canonical": "#b0002a"
+      },
+      "brand-deep": {
+        "role": "primary",
+        "displayName": "Carmesí nocturno",
+        "canonical": "#8e0022"
+      },
+      "brand-light": {
+        "role": "primary",
+        "displayName": "Carmesí legible",
+        "canonical": "#ff5c7a"
+      },
+      "blood-chip-bg": {
+        "role": "secondary",
+        "displayName": "Pastilla de sangre",
+        "canonical": "#ffe2e2",
+        "tonalRamp": [
+          "#460809",
+          "#82181a",
+          "#9f0712",
+          "#c10007",
+          "#fb2c36",
+          "#ffa2a2",
+          "#ffc9c9",
+          "#ffe2e2"
+        ]
+      },
+      "blood-chip-text": {
+        "role": "secondary",
+        "displayName": "Texto de pastilla",
+        "canonical": "#c10007"
+      },
+      "blood-chip-text-dark": {
+        "role": "secondary",
+        "displayName": "Texto de pastilla (oscuro)",
+        "canonical": "#ffa2a2"
+      },
+      "control": {
+        "role": "neutral",
+        "displayName": "Gris de control",
+        "canonical": "#f2f2f2"
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Tinta apagada",
+        "canonical": "#484848"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#000000"
+      },
+      "ink-subtle": {
+        "role": "neutral",
+        "displayName": "Tinta suave",
+        "canonical": "#737373"
+      },
+      "screen": {
+        "role": "neutral",
+        "displayName": "Gris de sala",
+        "canonical": "#f5f5f5",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#262626",
+          "#404040",
+          "#525252",
+          "#737373",
+          "#d4d4d4",
+          "#e5e5e5",
+          "#f5f5f5"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "canonical": "#ffffff"
+      },
+      "avatar": {
+        "role": "neutral",
+        "displayName": "Gris de avatar",
+        "canonical": "#e5e5e5"
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Tinta (oscuro)",
+        "canonical": "#fafafa"
+      },
+      "ink-muted-dark": {
+        "role": "neutral",
+        "displayName": "Tinta apagada (oscuro)",
+        "canonical": "#d4d4d4"
+      },
+      "screen-dark": {
+        "role": "neutral",
+        "displayName": "Gris de sala (oscuro)",
+        "canonical": "#0a0a0a",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#171717",
+          "#262626",
+          "#404040",
+          "#525252",
+          "#737373",
+          "#a1a1a1",
+          "#d4d4d4"
+        ]
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Papel (oscuro)",
+        "canonical": "#171717"
+      },
+      "control-dark": {
+        "role": "neutral",
+        "displayName": "Gris de control (oscuro)",
+        "canonical": "#262626"
+      },
+      "control-pressed-dark": {
+        "role": "neutral",
+        "displayName": "Control pulsado (oscuro)",
+        "canonical": "#404040"
+      }
     },
     "typographyMeta": {
-      "title": { "displayName": "Title", "purpose": "Nombre y apellidos en la fila de persona." },
-      "body": { "displayName": "Body", "purpose": "Texto de filas de ajustes." },
-      "meta": { "displayName": "Meta", "purpose": "Cédula y datos secundarios." },
-      "label": { "displayName": "Label", "purpose": "Etiquetas de segmentos y botones." },
-      "section": { "displayName": "Section", "purpose": "Encabezados de grupo en ajustes, en mayúsculas." },
-      "chip": { "displayName": "Chip", "purpose": "Tipo de sangre dentro de su pastilla." }
+      "title": {
+        "displayName": "Title",
+        "purpose": "Nombre y apellidos en la fila de persona."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto de filas de ajustes."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Cédula y datos secundarios."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Etiquetas de segmentos y botones."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Encabezados de grupo en ajustes, en mayúsculas."
+      },
+      "chip": {
+        "displayName": "Chip",
+        "purpose": "Tipo de sangre dentro de su pastilla."
+      }
     },
     "shadows": [
-      { "name": "card-halo", "value": "0 10px 15px -3px rgb(15 23 42 / 0.05), 0 4px 6px -4px rgb(15 23 42 / 0.05)", "purpose": "Tarjetas agrupadas de ajustes, solo en claro." }
+      {
+        "name": "card-halo",
+        "value": "0 10px 15px -3px rgb(15 23 42 / 0.05), 0 4px 6px -4px rgb(15 23 42 / 0.05)",
+        "purpose": "Tarjetas agrupadas de ajustes, solo en claro."
+      },
+      {
+        "name": "fab",
+        "value": "0 10px 15px -3px rgb(15 23 42 / 0.2), 0 4px 6px -4px rgb(15 23 42 / 0.2)",
+        "purpose": "Botón flotante de Personas en Android, solo en claro."
+      }
     ],
     "motion": [
-      { "name": "color-transition", "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Cambio de fondo al pulsar o seleccionar (transition-colors)." }
+      {
+        "name": "color-transition",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Cambio de fondo al pulsar o seleccionar (transition-colors)."
+      }
     ],
     "breakpoints": []
   },
@@ -81,36 +232,93 @@
       "description": "Acción de la barra nativa: botón circular de 44 pt con icono Lucide de 24 pt.",
       "html": "<button class=\"ds-icon-button\" aria-label=\"Añadir persona\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg></button>",
       "css": ".ds-icon-button { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: none; border-radius: 9999px; background: transparent; color: #000; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-icon-button:hover, .ds-icon-button:active { background: rgb(0 0 0 / 0.05); } .ds-icon-button:focus-visible { outline: 2px solid #d70032; outline-offset: 2px; }"
+    },
+    {
+      "name": "Form Field",
+      "kind": "input",
+      "refersTo": "form-field",
+      "description": "Campo del formulario de persona: icono, etiqueta fija sobre el valor y borde carmesí solo con foco o error.",
+      "html": "<div class=\"ds-field-group\"><label class=\"ds-field\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#484848\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 10h2\"/><path d=\"M16 14h2\"/><path d=\"M6.17 15a3 3 0 0 1 5.66 0\"/><circle cx=\"9\" cy=\"11\" r=\"2\"/><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/></svg><span class=\"ds-field-body\"><span class=\"ds-field-label\">Cédula</span><input class=\"ds-field-input\" inputmode=\"numeric\" placeholder=\"10 dígitos\" value=\"0105566038\"></span></label><label class=\"ds-field ds-field-error\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#484848\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 10h2\"/><path d=\"M16 14h2\"/><path d=\"M6.17 15a3 3 0 0 1 5.66 0\"/><circle cx=\"9\" cy=\"11\" r=\"2\"/><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/></svg><span class=\"ds-field-body\"><span class=\"ds-field-label\">Cédula</span><input class=\"ds-field-input\" inputmode=\"numeric\" value=\"0105566039\"></span></label><p class=\"ds-field-message\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#d70032\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/></svg>Revisa la cédula: algún dígito no coincide</p></div>",
+      "css": ".ds-field-group { display: flex; flex-direction: column; gap: 6px; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-field { display: flex; align-items: center; gap: 12px; min-height: 60px; box-sizing: border-box; padding: 0 16px; border: 2px solid transparent; border-radius: 12px; background: #f2f2f2; } .ds-field:focus-within, .ds-field-error { border-color: #d70032; } .ds-field-body { display: flex; flex-direction: column; flex: 1; padding: 8px 0; } .ds-field-label { font-size: 12px; font-weight: 500; line-height: 1.33; color: #484848; } .ds-field-input { border: none; outline: none; background: transparent; padding: 4px 0; font: inherit; font-size: 16px; line-height: 1.5; color: #000; font-variant-numeric: tabular-nums; caret-color: #d70032; } .ds-field-input::placeholder { color: #6b6b6b; } .ds-field-message { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0 4px; font-size: 14px; line-height: 1.43; color: #d70032; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "La acción principal de una pantalla (Guardar, Agregar persona, Mostrar código QR): ancha, de esquinas completas y carmesí.",
+      "html": "<button class=\"ds-btn-primary\">Guardar</button>",
+      "css": ".ds-btn-primary { width: 100%; min-height: 52px; padding: 0 24px; border: none; border-radius: 9999px; background: #d70032; color: #fff; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 16px; font-weight: 500; transition: background-color 150ms; } .ds-btn-primary:hover, .ds-btn-primary:active { background: #b0002a; } .ds-btn-primary:focus-visible { outline: 2px solid #d70032; outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.6; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "La segunda acción junto a la principal, o la única cuando no es de marca (Reintentar, Anterior, Empezar de nuevo): gris de control.",
+      "html": "<button class=\"ds-btn-secondary\">Escanear código de otro teléfono</button>",
+      "css": ".ds-btn-secondary { width: 100%; min-height: 52px; padding: 0 24px; border: none; border-radius: 9999px; background: #f2f2f2; color: #000; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 16px; font-weight: 500; transition: background-color 150ms; } .ds-btn-secondary:hover, .ds-btn-secondary:active { background: #e5e5e5; } .ds-btn-secondary:focus-visible { outline: 2px solid #d70032; outline-offset: 2px; }"
+    },
+    {
+      "name": "Check Mark Row",
+      "kind": "custom",
+      "refersTo": "check-mark",
+      "description": "Fila que se elige o se deja fuera, en Compartir personas y en las personas nuevas de Revisar. La marca es tinta, no carmesí.",
+      "html": "<label class=\"ds-check-row\"><input class=\"ds-check-input\" type=\"checkbox\" checked><span class=\"ds-check-box\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg></span><span class=\"ds-check-text\"><span class=\"ds-check-name\">Carla Ruiz Andrade</span><span class=\"ds-check-dni\">0922222222</span></span><span class=\"ds-check-blood\">B+</span></label>",
+      "css": ".ds-check-row { display: flex; align-items: center; gap: 12px; min-height: 64px; box-sizing: border-box; padding: 8px 16px; border-radius: 12px; background: #fff; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; transition: background-color 150ms; } .ds-check-row:hover, .ds-check-row:active { background: #f5f5f5; } .ds-check-input { position: absolute; opacity: 0; } .ds-check-box { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; box-sizing: border-box; border: 2px solid #a3a3a3; border-radius: 6px; } .ds-check-box svg { visibility: hidden; } .ds-check-input:checked + .ds-check-box { border-color: #000; background: #000; } .ds-check-input:checked + .ds-check-box svg { visibility: visible; } .ds-check-input:focus-visible + .ds-check-box { outline: 2px solid #d70032; outline-offset: 2px; } .ds-check-text { display: flex; flex-direction: column; flex: 1; gap: 2px; } .ds-check-name { font-size: 16px; font-weight: 500; line-height: 1.5; color: #000; } .ds-check-dni { font-size: 14px; line-height: 1.43; color: #484848; font-variant-numeric: tabular-nums; } .ds-check-blood { display: flex; align-items: center; justify-content: center; min-width: 48px; min-height: 40px; box-sizing: border-box; padding: 0 8px; border-radius: 12px; background: #ffe2e2; color: #c10007; font-size: 16px; font-weight: 600; }"
+    },
+    {
+      "name": "Floating Action Button",
+      "kind": "button",
+      "refersTo": "fab",
+      "description": "Solo en Android: la acción principal de Personas, abajo a la derecha, como el FAB de Material.",
+      "html": "<button class=\"ds-fab\" aria-label=\"Agregar persona\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg></button>",
+      "css": ".ds-fab { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border: none; border-radius: 16px; background: #d70032; box-shadow: 0 10px 15px -3px rgb(15 23 42 / 0.2), 0 4px 6px -4px rgb(15 23 42 / 0.2); transition: background-color 150ms; } .ds-fab:hover, .ds-fab:active { background: #b0002a; } .ds-fab:focus-visible { outline: 2px solid #d70032; outline-offset: 2px; }"
     }
   ],
   "narrative": {
     "northStar": "The Wallet Card",
-    "overview": "Blood App se diseña como la tarjeta de emergencia que se lleva en la cartera: un dato impreso grande, en el que se confía a primera vista. Cada pantalla responde a una persona con prisa (en urgencias, frente a un formulario, con una mano) que necesita leer un tipo de sangre y una cédula en segundos. Todo lo demás calla para que ese dato hable.\n\nLa densidad es baja y ordenada: filas blancas sobre un fondo gris muy claro, una columna con margen lateral de 24 pt y el cromo nativo de cada sistema (barra de título grande, pestañas, pila de navegación). La marca no es un decorado; es un solo carmesí (#d70032) que aparece solo donde algo importa: la selección, la acción destructiva y el foco. El tipo de sangre lleva su propio tono rojo suave en una pastilla, y es el único dato de la fila que tiene color.\n\nLa tipografía es la del sistema (San Francisco en iOS, Roboto en Android) porque la app sigue las convenciones de cada plataforma. El documento de referencia `docs/design-system-tailwind.md` proponía Poppins; no está instalada y queda como decisión abierta, no como parte del sistema.",
+    "overview": "Blood App se diseña como la tarjeta de emergencia que se lleva en la cartera: un dato impreso grande, en el que se confía a primera vista. Cada pantalla responde a una persona con prisa (en urgencias, frente a un formulario, con una mano) que necesita leer un tipo de sangre y una cédula en segundos. Todo lo demás calla para que ese dato hable.\n\nLa densidad es baja y ordenada: filas blancas sobre un fondo gris muy claro, una columna con margen lateral de 24 pt y el cromo nativo de cada sistema (barra de título grande, pestañas, pila de navegación). La marca no es un decorado; es un solo carmesí (#d70032) que aparece solo donde algo importa: la pestaña en la que estás, la acción destructiva y el foco. La selección dentro de un control la dibujan los controles nativos de cada sistema. El tipo de sangre lleva su propio tono rojo suave en un bloque al inicio de la fila, y es el único dato de la fila que tiene color.\n\nLa tipografía es la del sistema (San Francisco en iOS, Roboto en Android) porque la app sigue las convenciones de cada plataforma. El documento de referencia `docs/design-system-tailwind.md` proponía Poppins; no está instalada y queda como decisión abierta, no como parte del sistema.",
     "keyCharacteristics": [
-      "Un dato protagonista por fila: el tipo de sangre, en una pastilla roja suave.",
-      "Un solo carmesí de marca, escaso, para selección, foco y acciones destructivas.",
+      "Un dato protagonista por fila: el tipo de sangre, grande, en un bloque rojo suave al inicio.",
+      "Un solo carmesí de marca, escaso, para la pestaña actual, el foco y las acciones destructivas.",
       "Cromo nativo de iOS y Android; nada de barras ni pestañas dibujadas a mano.",
       "Profundidad tonal casi plana: sombra mínima en claro, borde de un píxel en oscuro.",
       "Claro y oscuro completos, siguiendo al sistema por defecto."
     ],
     "rules": [
-      { "name": "The One Red Rule", "body": "El carmesí de marca solo marca selección, foco o peligro. Si un elemento es rojo y no es ninguna de las tres cosas, sobra.", "section": "colors" },
-      { "name": "The Blood Speaks Rule", "body": "El tipo de sangre es el único dato de una fila con color propio, y nunca se comunica solo por color: el texto (A+, O-) siempre está escrito y anunciado.", "section": "colors" },
-      { "name": "The Dynamic Type Rule", "body": "Ningún tamaño fijo impide que el texto escale con la configuración del sistema; una fila crece en alto antes que recortar el tipo de sangre.", "section": "typography" },
-      { "name": "The Tone-Not-Shadow Rule", "body": "En oscuro la separación la dan el tono y el borde hairline, nunca una sombra.", "section": "elevation" }
+      {
+        "name": "The One Red Rule",
+        "body": "El carmesí de marca solo marca dónde estás (la pestaña actual), el foco o el peligro. Si un elemento es rojo y no es ninguna de las tres cosas, sobra. Dos usos derivados caben en la regla: el error de un campo (es peligro: un dato mal escrito) y el botón que guarda un formulario, la única acción principal llena de carmesí en la app. Una preferencia, como el tema, nunca se pinta de carmesí lleno.",
+        "section": "colors"
+      },
+      {
+        "name": "The Blood Speaks Rule",
+        "body": "El tipo de sangre es el único dato de una fila con color propio, y nunca se comunica solo por color: el texto (A+, O-) siempre está escrito y anunciado.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dynamic Type Rule",
+        "body": "Ningún tamaño fijo impide que el texto escale con la configuración del sistema; una fila crece en alto antes que recortar el tipo de sangre.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tone-Not-Shadow Rule",
+        "body": "En oscuro la separación la dan el tono y el borde hairline, nunca una sombra.",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "**Do** usar los tokens `brand`, `control` e `ink-muted` de `src/styles.css`, no rojos ni grises de la escala de Tailwind que se le parezcan.",
       "**Do** declarar cada superficie en ambos modos en la misma lista de clases (`bg-white dark:bg-neutral-900`).",
       "**Do** mantener las zonas táctiles en 44 pt como mínimo.",
       "**Do** dejar que la barra, las pestañas y la pila sean las nativas de cada plataforma.",
+      "**Do** usar un solo verbo por acción: Agregar, Borrar, Escanear, Compartir.",
       "**Do** usar iconos Lucide con un trazo coherente, a 18–24 pt."
     ],
     "donts": [
-      "**Don't** usar `red-500` o `red-600` para la selección; es `brand` con `brand-pressed` al pulsar.",
+      "**Don't** usar `red-500` o `red-600` en lugar de `brand`, ni pintar una selección de carmesí: la selección es del control nativo.",
       "**Don't** poner `--font-sans: Poppins` sin registrar antes la fuente: en nativo cae en silencio a la del sistema.",
       "**Don't** usar sombras en modo oscuro.",
-      "**Don't** usar el carmesí de marca para decorar; ni para el tipo de sangre, que tiene su pastilla propia.",
+      "**Don't** usar el carmesí de marca para decorar; ni para el tipo de sangre, que tiene su bloque propio.",
       "**Don't** comunicar el tipo de sangre o la selección solo con color."
     ]
   }

@@ -98,6 +98,37 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.full}"
     size: "44px"
+  form-field:
+    backgroundColor: "{colors.control}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.xl}"
+    padding: "8px 16px"
+    height: "60px"
+  button-primary:
+    backgroundColor: "{colors.brand}"
+    textColor: "{colors.surface}"
+    rounded: "{rounded.full}"
+    padding: "0 24px"
+    height: "52px"
+  button-primary-pressed:
+    backgroundColor: "{colors.brand-pressed}"
+  button-secondary:
+    backgroundColor: "{colors.control}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.full}"
+    padding: "0 24px"
+    height: "52px"
+  check-mark:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.surface}"
+    rounded: "{rounded.md}"
+    size: "24px"
+  fab:
+    backgroundColor: "{colors.brand}"
+    textColor: "{colors.surface}"
+    rounded: "16px"
+    size: "56px"
 ---
 
 # Design System: Blood App
@@ -169,7 +200,7 @@ Una sola columna con margen lateral de 24 pt en todas las pantallas. Los título
 
 Ritmo en escala de 4 pt: 12 pt entre filas de la lista, 16 pt dentro de la fila y entre el bloque de sangre y el texto, 4 pt entre nombre y cédula, 8 pt entre encabezado de sección y su tarjeta, 32 pt entre secciones. Una pantalla con título grande tiene su `<scroll-view>` como primer elemento, sin nada alrededor, con `contentInsetAdjustmentBehavior="automatic"`: así el contenido empieza bajo la barra y el título se pliega al desplazar. El margen de 24 pt va en `contentContainerClass`.
 
-Las listas cortas usan `<scroll-view>`; si el registro crece, la lista pasa a `<virtual-list>`. En iPad la columna se mantiene; no hay todavía un diseño de dos paneles.
+Las listas cortas usan `<scroll-view>`; si el registro crece, la lista pasa a `<virtual-list>`. En iPad la columna se mantiene, centrada y con un ancho máximo de 672 pt (`max-w-2xl`); no hay todavía un diseño de dos paneles.
 
 ## Elevation & Depth
 
@@ -195,7 +226,7 @@ Firme y escaneable: una fila es una persona.
 - **Oscuro:** superficie neutral 900 con borde hairline neutral 800, como las tarjetas agrupadas.
 - **Pulsado:** el fondo baja a neutral 100 (oscuro: neutral 800).
 - **Accesibilidad:** rol botón con el hint «Abre la ficha»; la etiqueta dice nombre y apellidos, el tipo de sangre en palabras («tipo de sangre A B negativo», letras separadas y signo como «positivo» o «negativo») y la cédula dígito a dígito.
-- **Vacío:** texto centrado "No hay personas todavía" en Tinta suave.
+- **Vacío:** la pantalla Personas lo resuelve ella: icono en círculo de control, "Todavía no hay nadie", una frase y dos botones con texto, "Agregar persona" (carmesí) y "Escanear código de otro teléfono" (gris de control). El error de carga usa la misma composición con "Reintentar".
 
 ### Chips
 - **Bloque de sangre:** el tipo de sangre en la fila de persona; fondo rojo suave con texto rojo oscuro, en oscuro rojo 900 al 40 % con texto rojo 300. Solo para el tipo de sangre.
@@ -214,19 +245,28 @@ Firme y escaneable: una fila es una persona.
 - **Pie de grupo:** texto de 14 pt en tinta apagada (oscuro: neutral 300), sangrado 16 pt, 8 pt bajo la tarjeta; explica qué hace el grupo o qué promete. No usa tinta suave: a 14 pt sobre gris de sala no llega a 4,5:1.
 
 ### Form Field
-- **Campo:** relleno en gris de control (oscuro: neutral 800), 12 pt de radio, mínimo 52 pt de alto, padding 16 pt, icono Lucide de 18 pt en tinta apagada a la izquierda (`person/components/person-field.ts`). La etiqueta va como placeholder y como `accessibilityLabel`; placeholder `#6b6b6b` (oscuro: neutral 400).
+- **Campo:** relleno en gris de control (oscuro: neutral 800), 12 pt de radio, mínimo 60 pt de alto, padding 16 pt, icono Lucide de 18 pt en tinta apagada a la izquierda (`src/app/person/components/person-field.ts`). La etiqueta va fija sobre el valor, en 12 pt medium y tinta apagada, y también como `accessibilityLabel` del campo (la dibujada se oculta al lector de pantalla para que no se lea dos veces): un campo lleno sigue diciendo qué contiene. El placeholder es solo una pista ("10 dígitos", "Opcional"), en `#6b6b6b` (oscuro: neutral 400). El campo lleva `hitSlop` para que tocar la etiqueta dé el foco.
 - **Foco y error:** borde de 2 pt en carmesí (oscuro: carmesí legible), transparente en reposo para que nada salte. El error aparece al salir del campo o al intentar guardar, nunca mientras se escribe: icono de alerta y texto de 14 pt en carmesí bajo el campo, con rol `alert`.
 - **Grupos:** encabezado de grupo y tarjeta agrupada, como en Ajustes: Identidad, Tipo de sangre, Contacto (opcional).
 - **Tipo de sangre:** rejilla de 2 × 4 (2 columnas desde `fontScale` ≥ 1,6), celdas de 56 pt en gris de control; la elegida toma los colores del bloque de sangre, un borde de 2 pt en su rojo oscuro y un check. Rol `radiogroup`/`radio` con `checked`, anunciada en palabras. Nada viene preseleccionado.
-- **Guardar:** botón ancho, mínimo 52 pt, esquinas completas, fondo carmesí y texto blanco en 16 pt medium; pulsado, carmesí pulsado. Siempre activo: si falta algo, al pulsarlo se marcan los errores en lugar de guardar.
+- **Cédula:** además de los 10 dígitos se comprueban la provincia y el dígito verificador (`cedulaProblem` en `src/app/person/model/person.model.ts`), y que nadie más la tenga; el mensaje nombra a quien ya la tiene.
+- **Otro tipo:** bajo la rejilla, una fila de texto "¿No está en la lista? Agregar otro tipo" abre Tipos de sangre encima del formulario, que conserva lo escrito.
+- **Salir con cambios:** el gesto, Atrás y la flecha de la barra se rechazan mientras haya algo sin guardar y se pregunta "¿Descartar los cambios?" con el diálogo nativo.
+- **Guardar:** botón ancho, mínimo 52 pt, esquinas completas, fondo carmesí y texto blanco en 16 pt medium; pulsado, carmesí pulsado. Siempre activo: si falta algo, al pulsarlo se marcan los errores en lugar de guardar. Mientras guarda baja al 60 % de opacidad; si el guardado falla, el aviso sale encima del botón y lo escrito se queda.
+
+### Check Mark
+- **Forma:** cuadro de 24 pt, 6 pt de radio, borde de 2 pt; marcado se llena de tinta con un check blanco (oscuro: invertido). `src/app/shared/check-mark.shared.ts`.
+- **Uso:** filas que se eligen o se dejan fuera, en Compartir personas y en las personas nuevas de Revisar. Es tinta, no carmesí. El rol `checkbox` y el estado van en la fila, que es el control.
 
 ### Settings Row
 - **Forma:** mínimo 56 pt de alto, padding 8 × 16 pt, icono en baldosa de 32 pt y 6 pt de radio.
-- **Destructiva:** baldosa con carmesí al 10 % e icono carmesí; texto en Body y carmesí (oscuro: carmesí legible), como las filas destructivas de iOS. Siempre pide confirmación con el diálogo nativo: en iOS la alerta del sistema (`Dialogs.confirm` con `destructive`); en Android el AlertDialog de Material 3 de `@expo/ui` (`ui-alert` en `shared/alert-dialog.shared.ts`), sembrado con la marca, con el botón que confirma en carmesí (oscuro: carmesí legible) y "Cancelar" en el tono de la paleta, porque el `Alert` de React Native en Android es el de AppCompat, anterior a Material 3. Lleva un `accessibilityHint` que dice que no se puede deshacer.
+- **Destructiva:** baldosa con carmesí al 10 % e icono carmesí; texto en Body y carmesí (oscuro: carmesí legible), como las filas destructivas de iOS. Siempre pide confirmación con el diálogo nativo: en iOS la alerta del sistema (`Dialogs.confirm` con `destructive`); en Android el AlertDialog de Material 3 de `@expo/ui` (`ui-alert` en `src/app/shared/alert-dialog.shared.ts`), sembrado con la marca, con el botón que confirma en carmesí (oscuro: carmesí legible) y "Cancelar" en el tono de la paleta, porque el `Alert` de React Native en Android es el de AppCompat, anterior a Material 3. Lleva un `accessibilityHint` que dice que no se puede deshacer.
 
 ### Navigation
+- **Búsqueda:** el campo del sistema en la barra de Personas (`native-search-bar` vía `app-bar`), solo cuando hay alguien; busca por nombre, apellido o cédula sin distinguir acentos.
+- **Acción principal en Android:** botón flotante de Material (56 pt, 16 pt de radio, carmesí, icono blanco) abajo a la derecha de Personas; en iOS "Agregar" sigue en la barra.
 - **Barra:** nativa, título grande; acciones a la derecha como botones de icono de 44 pt, circulares, con fondo negro al 5 % (oscuro: blanco al 10 %) al pulsar.
-- **Pestañas:** nativas de cada sistema, con iconos Lucide: Personas (Users) y Ajustes (Settings). La activa en carmesí (oscuro: carmesí legible) con `tintColor`; en Android, que no lo lee, `standardAppearance` pone la píldora en rosa pálido de la marca (`#ffdadf`, oscuro `#5c1a24`), los ítems inactivos en tinta apagada y la barra en papel (`tabs.shared.ts`).
+- **Pestañas:** nativas de cada sistema, con iconos Lucide: Personas (Users) y Ajustes (Settings). La activa en carmesí (oscuro: carmesí legible) con `tintColor`; en Android, que no lo lee, `standardAppearance` pone la píldora en rosa pálido de la marca (`#ffdadf`, oscuro `#5c1a24`), los ítems inactivos en tinta apagada y la barra en papel (`src/app/shared/tabs.shared.ts`).
 
 ## Do's and Don'ts
 
@@ -235,6 +275,7 @@ Firme y escaneable: una fila es una persona.
 - **Do** declarar cada superficie en ambos modos en la misma lista de clases (`bg-white dark:bg-neutral-900`).
 - **Do** mantener las zonas táctiles en 44 pt como mínimo.
 - **Do** dejar que la barra, las pestañas y la pila sean las nativas de cada plataforma.
+- **Do** usar un solo verbo por acción: Agregar, Borrar, Escanear, Compartir.
 - **Do** usar iconos Lucide con un trazo coherente, a 18–24 pt.
 
 ### Don't:

@@ -16,18 +16,18 @@ Dos pestañas, cada una con su pila nativa (`src/app/app.routes.ts`):
 
 | Ruta | Pantalla | Qué hace |
 | --- | --- | --- |
-| `/home` | `HomeScreen` | Lista de personas; botones Escanear y Añadir |
+| `/home` | `HomeScreen` | Lista de personas con búsqueda; botones Escanear y Agregar |
 | `/home/person/new`, `/home/person/:id/edit` | `PersonFormScreen` | Alta y edición |
 | `/home/person/:id` | `PersonScreen` | Ficha: tipo de sangre, cédula, contacto, borrar |
+| `/home/blood-types`, `/settings/blood-types` | `BloodTypesScreen` | Tipos de sangre propios (añadir, borrar); desde el formulario se abre en la pila de Personas |
 | `/home/person/:id/share` | `ShareQrScreen` | QR de una sola persona |
 | `/home/scan`, `/settings/scan` | `ScanScreen` | Cámara que lee los códigos de otro teléfono |
 | `/home/scan/review`, `/settings/scan/review` | `ReviewScreen` | Revisa lo leído antes de guardar |
 | `/settings` | `SettingsScreen` | Tema, tipos de sangre, copiar a otro teléfono, borrar todo |
-| `/settings/blood-types` | `BloodTypesScreen` | Tipos de sangre propios (añadir, borrar) |
 | `/settings/share` | `ShareSelectScreen` | Elegir a quién compartir |
 | `/settings/share/qr` | `ShareQrScreen` | Los QR numerados de las personas elegidas |
 
-`ScanScreen` recibe `base` (`/home` o `/settings`) por `data` de la ruta y abre la revisión en la
+`ScanScreen` y `ReviewScreen` reciben `base` (`/home` o `/settings`) por `data` de la ruta y abre la revisión en la
 misma pila con `navigation.replace`, así "atrás" vuelve a donde se empezó.
 
 ## Estructura
@@ -41,7 +41,7 @@ src/
     app.config.ts          router, provideDataSource('sqlite') y los iconos lucide registrados
     app.routes.ts          todas las rutas, con loadComponent
     core/data/             app.database.ts (esquema y migraciones), provide-data-source.ts
-    shared/                *.shared.ts: app-bar, pestañas, tema, diálogo Material 3 de Android
+    shared/                *.shared.ts: app-bar (con búsqueda), pestañas, tema, diálogo de confirmación, casilla
     testing/database.ts    useMemoryDatabase(), seedPersons() y personas de ejemplo para tests
     home/                  home.stack.ts + screens/
     settings/              settings.stack.ts + screens/
@@ -115,7 +115,11 @@ Las pantallas hablan con los **stores**, nunca con un repositorio ni con la base
   de ruta llegan como `input()`.
 - Un icono nuevo de lucide se importa y se registra en `app.config.ts`; si no, no se dibuja.
 - Confirmaciones: `Dialogs.confirm` en iOS; en Android el diálogo Material 3 de
-  `shared/alert-dialog.shared.ts` (`ui-alert` dentro de `ui-host`).
+  `shared/confirm-dialog.shared.ts` (`<confirm-dialog>`, que envuelve el `ui-alert` de
+  `alert-dialog.shared.ts`).
+- Vocabulario de la interfaz: Agregar (no Añadir), Borrar (no Eliminar), Escanear, Compartir.
+- Una pantalla con cambios sin guardar rechaza el cierre con `[preventNativeDismiss]` en su host
+  y pregunta en `(nativeDismissCancelled)`, como `PersonFormScreen`.
 - Tema: siempre el par claro/oscuro (`text-black dark:text-neutral-50`,
   `text-ink-muted dark:text-neutral-300`, `text-brand dark:text-brand-light`). El carmesí de la
   marca es para foco, peligro y la pestaña actual, no para decorar.
