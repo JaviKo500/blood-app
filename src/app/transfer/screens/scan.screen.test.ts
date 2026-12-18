@@ -140,3 +140,17 @@ test('sends to the system settings once the camera was refused', async () => {
   expect(openSettings).toHaveBeenCalled();
   expect(access.request).not.toHaveBeenCalled();
 });
+
+test('forgets a set that will not be finished and reads another from its first code', async () => {
+  const { navigation, see } = await setup();
+  await see(encodePages(family, 'ab12')[0].text);
+  expect(screen.getByText(/^1 de \d+ códigos leídos$/)).toBeTruthy();
+
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Empezar de nuevo' }));
+
+  expect(screen.getByText('Apunta al código QR')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Empezar de nuevo' })).toBeNull();
+
+  await see(encodePages([pablo], 'zz99')[0].text);
+  expect(navigation.replace).toHaveBeenCalled();
+});

@@ -1,4 +1,6 @@
+import { Brightness } from '@ng-native/expo/brightness';
 import { Haptics } from '@ng-native/expo/haptics';
+import { KeepAwake } from '@ng-native/expo/keep-awake';
 import { NativeNavigation } from '@ng-native/router';
 import { render, screen, userEvent, type FakeFabricNode } from '@ng-native/testing';
 import { expect, test, vi } from 'vitest';
@@ -113,4 +115,24 @@ test('what a code carries is what the other phone reads', async () => {
   const [page] = encodePages([maria], 'ab12');
 
   expect(decodePage(page.text).persons[0]).toMatchObject(maria);
+});
+
+test('keeps the screen on and bright while a code is shown, and lets go when it closes', async () => {
+  const [saved] = await seedPersons([pablo]);
+  const { providers } = setup();
+  const awake = { activate: vi.fn(async () => {}), deactivate: vi.fn(async () => {}) };
+  const light = { get: vi.fn(async () => 0.4), set: vi.fn(async () => {}), restore: vi.fn(async () => {}) };
+  const { unmount } = await render(ShareQrScreen, {
+    inputs: { id: saved.id },
+    providers: [...providers, { provide: KeepAwake.SOURCE, useValue: awake }, { provide: Brightness.SOURCE, useValue: light }],
+  });
+  await screen.findByLabelText(/^Código QR con los datos de Pablo/);
+
+  expect(awake.activate).toHaveBeenCalledWith('share-qr');
+  await vi.waitFor(() => expect(light.set).toHaveBeenCalledWith(1));
+
+  unmount();
+
+  await vi.waitFor(() => expect(awake.deactivate).toHaveBeenCalledWith('share-qr'));
+  await vi.waitFor(() => expect(light.restore).toHaveBeenCalled());
 });

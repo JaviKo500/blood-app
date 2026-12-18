@@ -1,7 +1,9 @@
-import { Component, computed, inject, input, OnInit, signal } from "@angular/core";
+import { Component, computed, DestroyRef, inject, input, OnInit, signal } from "@angular/core";
 import { Pressable, ScrollView, Text, View } from "@ng-native/components";
 import { Accessibility, Screen } from "@ng-native/device";
+import { Brightness } from "@ng-native/expo/brightness";
 import { Haptics } from "@ng-native/expo/haptics";
+import { KeepAwake } from "@ng-native/expo/keep-awake";
 import { nativePlatform } from "@ng-native/fabric";
 import { NgIcon } from "@ng-native/icons";
 import { TabSafeAreaView } from "@ng-native/router";
@@ -23,7 +25,7 @@ import { TransferSession } from "../data/transfer.session";
       <scroll-view
          contentInsetAdjustmentBehavior="automatic"
          class="flex-1 bg-neutral-100 dark:bg-neutral-950"
-         contentContainerClass="grow gap-6 px-6 pt-4 min-pb-safe-8"
+         contentContainerClass="grow gap-6 px-6 pt-4 min-pb-safe-8 w-full max-w-2xl self-center"
       >
          @if (page(); as page) {
             <!-- Paper in both themes: a scanner needs dark modules on a white ground. -->
@@ -151,8 +153,27 @@ export class ShareQrScreen implements OnInit {
       ? 'En el otro teléfono: Personas, Escanear. Cuando lea este código, pasa al siguiente.'
       : 'En el otro teléfono: Personas, Escanear, y apunta a este código.');
 
+   private readonly keepAwake = inject(KeepAwake);
+   private readonly brightness = inject(Brightness);
+   private readonly destroyRef = inject(DestroyRef);
+
    ngOnInit(): void {
       if (!this.store.persons().length) void this.store.load();
+      this.holdScreen();
+   }
+
+   /**
+    * A code is held up for as long as the other phone takes, several codes for minutes: the screen
+    * stays on and at full brightness while this one is open, and goes back to what it was after.
+    * A build made before the two modules were installed has neither, and shows the code as before.
+    */
+   private holdScreen(): void {
+      try {
+         this.destroyRef.onDestroy(this.keepAwake.hold('share-qr'));
+         this.destroyRef.onDestroy(this.brightness.set(1));
+      } catch (error) {
+         console.error('ShareQrScreen.holdScreen', error);
+      }
    }
 
    protected go(step: number): void {

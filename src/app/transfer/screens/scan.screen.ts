@@ -53,6 +53,16 @@ import { TransferError } from "../model/transfer.model";
                         </view>
                      }
                   </view>
+                  <!-- The way out of a set that will not be finished: a wrong phone, a code lost. -->
+                  <pressable
+                     accessibilityRole="button"
+                     accessibilityHint="Olvida los códigos leídos para leer otro envío"
+                     (press)="restart()"
+                     class="min-h-11 items-center justify-center self-start rounded-full bg-control px-5 transition-colors
+                            hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700"
+                  >
+                     <text class="text-base font-medium text-black dark:text-neutral-50">Empezar de nuevo</text>
+                  </pressable>
                }
             </view>
          </view>
@@ -162,7 +172,7 @@ export class ScanScreen implements OnInit {
       }
       if (result === 'repeated') return;
       if (result === 'other-set') {
-         this.warn('Ese código es de otro envío. Termina este o vuelve a empezar.');
+         this.warn('Ese código es de otro envío. Termina este o pulsa Empezar de nuevo.');
          return;
       }
 
@@ -176,6 +186,17 @@ export class ScanScreen implements OnInit {
       } else {
          this.accessibility.announce(this.title());
       }
+   }
+
+   /** Drops the codes read so far, so another set can be read from its first code. */
+   protected restart(): void {
+      this.collector.reset();
+      this.lastText = '';
+      clearTimeout(this.problemTimer);
+      this.problem.set('');
+      this.version.update(value => value + 1);
+      this.haptics.select();
+      this.accessibility.announce('Códigos olvidados. Apunta al código QR');
    }
 
    /** Says why a code was not taken, for as long as it takes to read. */

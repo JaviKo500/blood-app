@@ -5,6 +5,7 @@ import { nativePlatform } from "@ng-native/fabric";
 import { NgIcon } from "@ng-native/icons";
 import { NativeNavigation } from "@ng-native/router";
 import { AppBar, AppBarRight } from "../../shared/appbar.shared";
+import { CheckMark } from "../../shared/check-mark.shared";
 import { bloodTypeGlyph, spokenPerson } from "../../person/components/person-list";
 import { PersonStore } from "../../person/data/person.store";
 import { encodePages } from "../data/transfer.codec";
@@ -13,12 +14,12 @@ import { TransferSession } from "../data/transfer.session";
 /** "Compartir personas": everyone marked, to unmark the ones that stay, then their codes. */
 @Component({
    selector: 'share-select-screen',
-   imports: [View, ScrollView, Text, Pressable, NgIcon, AppBar, AppBarRight],
+   imports: [View, ScrollView, Text, Pressable, NgIcon, AppBar, AppBarRight, CheckMark],
    template: `
       <scroll-view
          contentInsetAdjustmentBehavior="automatic"
          class="flex-1 bg-neutral-100 dark:bg-neutral-950"
-         contentContainerClass="grow gap-2 px-6 pt-4 pb-6"
+         contentContainerClass="grow gap-2 px-6 pt-4 pb-6 w-full max-w-2xl self-center"
       >
          @if (rows().length) {
             <text accessibilityRole="header"
@@ -39,20 +40,15 @@ import { TransferSession } from "../data/transfer.session";
                      class="min-h-16 flex-row items-center gap-3 px-4 py-2 transition-colors
                             hover:bg-neutral-100 dark:hover:bg-neutral-800"
                   >
-                     <!-- The mark is ink, not crimson: a choice is not where you are, focus or danger. -->
-                     <view [class]="row.checked
-                              ? 'border-black bg-black dark:border-neutral-50 dark:bg-neutral-50'
-                              : 'border-neutral-400 dark:border-neutral-500'"
-                        class="size-6 items-center justify-center rounded-md border-2">
-                        @if (row.checked) {
-                           <ng-icon name="lucideCheck" [size]="16" [strokeWidth]="3" class="text-white dark:text-black" />
-                        }
-                     </view>
+                     <check-mark [checked]="row.checked" />
                      <view class="flex-1 gap-0.5">
                         <text class="text-base font-medium text-black dark:text-neutral-50" [numberOfLines]="2">{{ row.name }} {{ row.lastName }}</text>
                         <text class="text-sm tabular-nums text-ink-muted dark:text-neutral-300">{{ row.dni }}</text>
                      </view>
-                     <text class="text-base font-semibold text-red-700 dark:text-red-300">{{ row.bloodType }}</text>
+                     <!-- The blood block of the list, smaller: the type is never loose red text. -->
+                     <view class="min-h-10 min-w-12 items-center justify-center rounded-xl bg-red-100 px-2 dark:bg-red-900/40">
+                        <text class="text-base font-semibold text-red-700 dark:text-red-300">{{ row.bloodType }}</text>
+                     </view>
                   </pressable>
                }
             </view>
@@ -64,8 +60,9 @@ import { TransferSession } from "../data/transfer.session";
       </scroll-view>
 
       @if (rows().length) {
-         <view class="gap-2 border-t-hairline border-neutral-200 bg-neutral-100 px-6 pt-3 min-pb-safe-4
+         <view class="border-t-hairline border-neutral-200 bg-neutral-100 px-6 pt-3 min-pb-safe-4
                       dark:border-neutral-800 dark:bg-neutral-950">
+          <view class="w-full max-w-2xl gap-2 self-center">
             @if (needsOne()) {
                <view class="flex-row items-center gap-1.5 px-1">
                   <ng-icon name="lucideCircleAlert" [size]="14" class="text-brand dark:text-brand-light" />
@@ -79,6 +76,7 @@ import { TransferSession } from "../data/transfer.session";
             >
                <text class="text-base font-medium text-white">{{ action() }}</text>
             </pressable>
+          </view>
          </view>
       }
 
