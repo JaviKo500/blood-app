@@ -162,6 +162,26 @@ import app from "../../../../app.json";
                Tus datos se guardan en este teléfono. La app no tiene cuentas ni servidor: solo salen cuando tú muestras un código QR.
             </text>
          </view>
+         <!-- No header: it would only repeat the one row's label. -->
+         <view class="gap-2">
+            <view class="overflow-hidden rounded-xl bg-white shadow-lg shadow-slate-900/5
+                         dark:border-hairline dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none">
+               <pressable accessibilityRole="button"
+                  accessibilityHint="Muestra un código QR con el enlace de descarga"
+                  (press)="openShareApp()"
+                  class="min-h-14 flex-row items-center gap-3 px-4 py-2 transition-colors
+                         hover:bg-neutral-100 dark:hover:bg-neutral-800">
+                  <view class="size-8 items-center justify-center rounded-md bg-control dark:bg-neutral-800">
+                     <ng-icon name="lucideShare2" [size]="18" class="text-black dark:text-neutral-50" />
+                  </view>
+                  <text class="flex-1 text-base text-black dark:text-neutral-50">Compartir la app</text>
+                  <ng-icon name="lucideChevronRight" [size]="18" class="text-ink-muted dark:text-neutral-300" />
+               </pressable>
+            </view>
+            <text class="px-4 text-sm text-ink-muted dark:text-neutral-300">
+               Muestra o envía el enlace para descargar Tipo+ en un teléfono Android. Tus datos no se envían.
+            </text>
+         </view>
          <text class="text-center text-sm text-ink-muted dark:text-neutral-300">Versión {{ version }}</text>
          @if (android) {
             <!-- Android has no automatic inset: this spacer lifts the last row clear of the tab bar. -->
@@ -247,6 +267,10 @@ export class SettingsScreen implements OnInit {
 
    protected openBloodTypes(): void {
       void this.navigation.push(['/settings/blood-types']);
+   }
+
+   protected openShareApp(): void {
+      void this.navigation.push(['/settings/app']);
    }
 
    protected chooseTheme(value: string | number | null): void {

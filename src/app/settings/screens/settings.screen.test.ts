@@ -165,3 +165,12 @@ test('shows the version the app was built with', async () => {
 
   expect(screen.getByText(/^Versión \d+\.\d+\.\d+$/)).toBeTruthy();
 });
+
+test('opens the code that shares the app from its row', async () => {
+  const { navigation, providers } = setup();
+  await render(SettingsScreen, { providers });
+
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Compartir la app' }));
+
+  expect(navigation.push).toHaveBeenCalledWith(['/settings/app']);
+});

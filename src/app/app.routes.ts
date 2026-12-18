@@ -62,6 +62,10 @@ export const routes: Routes = [
                   loadComponent: () => import('./settings/screens/blood-types.screen').then( m => m.BloodTypesScreen ),
                },
                {
+                  path: 'app',
+                  loadComponent: () => import('./settings/screens/share-app.screen').then( m => m.ShareAppScreen ),
+               },
+               {
                   path: 'share',
                   loadComponent: () => import('./transfer/screens/share-select.screen').then( m => m.ShareSelectScreen ),
                },
