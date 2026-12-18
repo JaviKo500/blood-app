@@ -27,6 +27,11 @@ export const routes: Routes = [
                   loadComponent: () => import('./transfer/screens/review.screen').then( m => m.ReviewScreen ),
                },
                {
+                  // The same screen as in Ajustes, opened from the person form without changing tab.
+                  path: 'blood-types',
+                  loadComponent: () => import('./settings/screens/blood-types.screen').then( m => m.BloodTypesScreen ),
+               },
+               {
                   path: 'person/new',
                   loadComponent: () => import('./person/screens/person.form.screen').then( m => m.PersonFormScreen ),
                },
@@ -71,6 +76,7 @@ export const routes: Routes = [
                },
                {
                   path: 'scan/review',
+                  data: { base: '/settings' },
                   loadComponent: () => import('./transfer/screens/review.screen').then( m => m.ReviewScreen ),
                },
             ]

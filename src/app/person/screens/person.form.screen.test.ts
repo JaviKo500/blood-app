@@ -1,3 +1,4 @@
+import { Dialogs } from '@ng-native/device';
 import { Crypto } from '@ng-native/expo/crypto';
 import { openDatabasesWith } from '@ng-native/expo/database';
 import { Haptics } from '@ng-native/expo/haptics';
@@ -99,4 +100,111 @@ test('opens with the person filled in when editing', async () => {
   expect(screen.getByDisplayValue('0105566038')).toBeTruthy();
   expect((await screen.findByRole('radio', { name: 'Tipo de sangre A B negativo' })).props['accessibilityState']).toEqual({ checked: true });
   expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeTruthy();
+});
+
+test('keeps each field labelled once it is filled', async () => {
+  const { providers } = setup();
+  await render(PersonFormScreen, { providers });
+
+  await userEvent.setup().type(screen.getByLabelText('Nombres'), 'Ana');
+
+  // Drawn for the eye only: a screen reader hears the same from the input's own label.
+  const drawn = { includeHiddenElements: true };
+  expect(screen.getByText('Nombres', drawn)).toBeTruthy();
+  expect(screen.getByText('Apellidos', drawn)).toBeTruthy();
+  expect(screen.getByText('Cédula', drawn)).toBeTruthy();
+});
+
+test('says a cédula with a wrong digit does not add up', async () => {
+  const { providers } = setup();
+  await render(PersonFormScreen, { providers });
+
+  await userEvent.setup().type(screen.getByLabelText('Cédula'), '0105566039');
+
+  expect(screen.getByText('Revisa la cédula: algún dígito no coincide')).toBeTruthy();
+});
+
+test('says who already has a cédula instead of failing to save', async () => {
+  await persons().create({ name: 'Pablo', lastName: 'Gutierrez', dni: '0105566038', bloodTypeCode: 'AB-' });
+  const { navigation, providers } = setup();
+  await render(PersonFormScreen, { providers });
+  const user = userEvent.setup();
+
+  await user.type(screen.getByLabelText('Nombres'), 'Ana');
+  await user.type(screen.getByLabelText('Apellidos'), 'Mesias');
+  await user.type(screen.getByLabelText('Cédula'), '0105566038');
+  await user.press(await screen.findByRole('radio', { name: 'Tipo de sangre O negativo' }));
+  await user.press(screen.getByRole('button', { name: 'Guardar' }));
+
+  expect(await screen.findByText('Ya tienes a Pablo Gutierrez con esta cédula')).toBeTruthy();
+  expect(navigation.back).not.toHaveBeenCalled();
+  expect(await persons().list()).toHaveLength(1);
+});
+
+test('lets a person keep their own cédula when edited', async () => {
+  const { id } = await persons().create({ name: 'Pablo', lastName: 'Gutierrez', dni: '0105566038', bloodTypeCode: 'AB-' });
+  const { navigation, providers } = setup();
+  await render(PersonFormScreen, { providers, inputs: { id } });
+  await screen.findByDisplayValue('Pablo');
+
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+  await vi.waitFor(() => expect(navigation.back).toHaveBeenCalled());
+});
+
+test('says so and keeps what was typed when the save fails', async () => {
+  const { navigation, providers } = setup();
+  await render(PersonFormScreen, { providers });
+  const user = userEvent.setup();
+  await user.type(screen.getByLabelText('Nombres'), 'Ana');
+  await user.type(screen.getByLabelText('Apellidos'), 'Mesias');
+  await user.type(screen.getByLabelText('Cédula'), '0105566038');
+  await user.press(await screen.findByRole('radio', { name: 'Tipo de sangre O negativo' }));
+
+  // The database goes away under the form.
+  await bloodDatabase.close();
+  const broken = openDatabasesWith(() => { throw new Error('disk'); });
+  await user.press(screen.getByRole('button', { name: 'Guardar' }));
+  broken();
+
+  expect(await screen.findByText(/No se pudo guardar/)).toBeTruthy();
+  expect(screen.getByDisplayValue('Ana')).toBeTruthy();
+  expect(navigation.back).not.toHaveBeenCalled();
+});
+
+test('opens the blood types over the form, in its own stack', async () => {
+  const { navigation, providers } = setup();
+  await render(PersonFormScreen, { providers });
+
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Agregar otro tipo de sangre' }));
+
+  expect(navigation.push).toHaveBeenCalledWith(['/home/blood-types']);
+});
+
+test('refuses to be dismissed once something is typed, and asks before discarding it', async () => {
+  const confirm = vi.fn(async () => true);
+  const { navigation, providers } = setup();
+  const { fixture } = await render(PersonFormScreen, { providers: [...providers, { provide: Dialogs, useValue: { confirm } }] });
+  const form = fixture.componentInstance as unknown as { dirty(): boolean; confirmDiscard(): Promise<void> };
+
+  expect(form.dirty()).toBe(false);
+  await userEvent.setup().type(screen.getByLabelText('Nombres'), 'Ana');
+  expect(form.dirty()).toBe(true);
+
+  await form.confirmDiscard();
+
+  expect(confirm).toHaveBeenCalledWith('¿Descartar los cambios?', expect.objectContaining({ destructive: true, cancel: 'Seguir editando' }));
+  expect(navigation.back).toHaveBeenCalled();
+});
+
+test('stays on the form when discarding is refused', async () => {
+  const confirm = vi.fn(async () => false);
+  const { navigation, providers } = setup();
+  const { fixture } = await render(PersonFormScreen, { providers: [...providers, { provide: Dialogs, useValue: { confirm } }] });
+  await userEvent.setup().type(screen.getByLabelText('Nombres'), 'Ana');
+
+  await (fixture.componentInstance as unknown as { confirmDiscard(): Promise<void> }).confirmDiscard();
+
+  expect(navigation.back).not.toHaveBeenCalled();
+  expect(screen.getByDisplayValue('Ana')).toBeTruthy();
 });

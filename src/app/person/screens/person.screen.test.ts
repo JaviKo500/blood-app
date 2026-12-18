@@ -8,6 +8,7 @@ import { expect, test, vi } from 'vitest';
 import { groupDni, PersonScreen } from './person.screen.ts';
 import { appConfig } from '../../app.config.ts';
 import { pablo, seedPersons, useMemoryDatabase } from '../../testing/database.ts';
+import { PersonStore } from '../data/person.store.ts';
 
 useMemoryDatabase();
 
@@ -15,22 +16,24 @@ useMemoryDatabase();
 async function open(providers: (Provider | EnvironmentProviders)[]) {
   const [person] = await seedPersons([pablo]);
   const result = await render(PersonScreen, { providers, inputs: { id: person.id } });
-  await screen.findByRole('button', { name: 'Eliminar persona' });
+  await screen.findByRole('button', { name: 'Borrar persona' });
   return result;
 }
 
 function setup(agrees = false) {
   const confirm = vi.fn(async () => agrees);
+  const tell = vi.fn(async () => {});
+  const notify = vi.fn();
   const navigation = { push: vi.fn(async () => true), back: vi.fn() };
   const pasteboard = { setStringAsync: vi.fn(async () => true), getStringAsync: async () => '', addClipboardListener: () => ({ remove() {} }) };
   const providers = [
     ...appConfig.providers,
-    { provide: Dialogs, useValue: { confirm } },
+    { provide: Dialogs, useValue: { confirm, tell, notify } },
     { provide: NativeNavigation, useValue: navigation },
     { provide: Clipboard.SOURCE, useValue: pasteboard },
     { provide: Haptics.SOURCE, useValue: null },
   ];
-  return { confirm, navigation, pasteboard, providers };
+  return { confirm, tell, notify, navigation, pasteboard, providers };
 }
 
 test('reads the blood type and the cédula first', async () => {
@@ -73,13 +76,41 @@ test('asks before deleting the person', async () => {
   const { confirm, navigation, providers } = setup(false);
   await open(providers);
 
-  await userEvent.setup().press(screen.getByRole('button', { name: 'Eliminar persona' }));
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Borrar persona' }));
 
-  expect(confirm).toHaveBeenCalledWith('¿Eliminar a Pablo Mesias?', expect.objectContaining({ destructive: true }));
+  expect(confirm).toHaveBeenCalledWith('¿Borrar a Pablo Mesias?', expect.objectContaining({ destructive: true }));
   expect(navigation.back).not.toHaveBeenCalled();
 });
 
 test('groups a 10-digit cédula 3-3-4 and leaves anything else as typed', () => {
   expect(groupDni('0105566046')).toBe('010 556 6046');
   expect(groupDni('12345')).toBe('12345');
+});
+
+test('says so and stays on the ficha when the person could not be deleted', async () => {
+  const { navigation, tell, providers } = setup(true);
+  const { componentRef } = await open(providers);
+  vi.spyOn(componentRef.injector.get(PersonStore), 'remove').mockRejectedValue(new Error('disk'));
+
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Borrar persona' }));
+
+  await vi.waitFor(() => expect(tell).toHaveBeenCalledWith('No se pudo borrar', expect.stringContaining('sigue en este teléfono')));
+  expect(navigation.back).not.toHaveBeenCalled();
+});
+
+test('offers the way back when the person is not there', async () => {
+  const { navigation, providers } = setup();
+  await render(PersonScreen, { providers, inputs: { id: 'gone' } });
+
+  await userEvent.setup().press(await screen.findByRole('button', { name: 'Volver a Personas' }));
+
+  expect(navigation.back).toHaveBeenCalled();
+});
+
+test('keeps the blood type and the cédula on one line each, shrinking before they are cut', async () => {
+  const { providers } = setup();
+  await open(providers);
+
+  expect(screen.getByText('AB\u2212').props).toMatchObject({ numberOfLines: 1, adjustsFontSizeToFit: true });
+  expect(screen.getByText('010 556 6038').props).toMatchObject({ numberOfLines: 1, adjustsFontSizeToFit: true });
 });

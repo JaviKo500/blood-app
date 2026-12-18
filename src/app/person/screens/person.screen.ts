@@ -1,14 +1,13 @@
 import { Component, computed, inject, input, signal, OnInit } from '@angular/core';
 import { Pressable, ScrollView, Text, View } from "@ng-native/components";
 import { NgIcon } from "@ng-native/icons";
-import { Accessibility, ColorScheme, DeepLinks, Dialogs } from "@ng-native/device";
+import { Accessibility, DeepLinks, Dialogs } from "@ng-native/device";
 import { Clipboard } from "@ng-native/expo/clipboard";
 import { Haptics } from "@ng-native/expo/haptics";
-import { UiHost, UiSlot, UiText } from "@ng-native/expo/expo-ui-components";
 import { nativePlatform } from "@ng-native/fabric";
 import { NativeNavigation, TabSafeAreaView } from "@ng-native/router";
 import { AppBar, AppBarRight } from "../../shared/appbar.shared";
-import { UiAlertDialog, UiTextButton, type UiButtonColors } from "../../shared/alert-dialog.shared";
+import { ConfirmDialog } from "../../shared/confirm-dialog.shared";
 import { bloodTypeGlyph, spokenBloodType } from "../components/person-list";
 import { PersonStore } from '../data/person.store';
 
@@ -16,13 +15,13 @@ import { PersonStore } from '../data/person.store';
    selector: 'person-screen',
    imports: [
       View, ScrollView, Text, Pressable, NgIcon, AppBar, AppBarRight, TabSafeAreaView,
-      UiHost, UiSlot, UiText, UiAlertDialog, UiTextButton,
+      ConfirmDialog,
    ],
    template:`
       <scroll-view
          contentInsetAdjustmentBehavior="automatic"
          class="flex-1 bg-neutral-100 dark:bg-neutral-950"
-         contentContainerClass="grow gap-8 px-6 pt-4 min-pb-safe-8"
+         contentContainerClass="grow gap-8 px-6 pt-4 min-pb-safe-8 w-full max-w-2xl self-center"
       >
          @if (person(); as person) {
 
@@ -33,7 +32,9 @@ import { PersonStore } from '../data/person.store';
                   [accessibilityLabel]="'Tipo de sangre ' + spokenBlood()"
                   class="items-center justify-center rounded-xl py-6 bg-red-100 dark:bg-red-900/40"
                >
-                  <text class="text-6xl font-semibold text-red-700 dark:text-red-300">{{ bloodType() }}</text>
+                  <!-- One line, shrinking to fit: a type of the user's own can be six letters long. -->
+                  <text [numberOfLines]="1" adjustsFontSizeToFit
+                     class="px-4 text-6xl font-semibold text-red-700 dark:text-red-300">{{ bloodType() }}</text>
                </view>
 
                <text accessibilityRole="header" class="text-xl font-semibold text-black dark:text-neutral-50">
@@ -45,12 +46,15 @@ import { PersonStore } from '../data/person.store';
                   [accessibilityLabel]="'Cédula ' + spokenDni()"
                   accessibilityHint="Copia la cédula"
                   (press)="copyDni()"
-                  class="-mx-2 -mb-2 flex-row items-end gap-3 rounded-xl px-2 pb-2 transition-colors
+                  [class]="stacked() ? 'gap-1' : 'flex-row items-end gap-3'"
+                  class="-mx-2 -mb-2 rounded-xl px-2 pb-2 transition-colors
                         hover:bg-neutral-100 dark:hover:bg-neutral-800"
                >
-                  <view class="flex-1 gap-1">
+                  <view [class]="stacked() ? 'gap-1' : 'flex-1 gap-1'">
                      <text class="text-sm text-ink-muted dark:text-neutral-300">Cédula</text>
-                     <text class="text-3xl font-medium tabular-nums text-black dark:text-neutral-50">{{ groupedDni() }}</text>
+                     <!-- Never cut and never split mid-group: it shrinks before it wraps. -->
+                     <text [numberOfLines]="1" adjustsFontSizeToFit
+                        class="text-3xl font-medium tabular-nums text-black dark:text-neutral-50">{{ groupedDni() }}</text>
                   </view>
                   <view class="min-h-11 flex-row items-center gap-1">
                      @if (copied()) {
@@ -116,40 +120,35 @@ import { PersonStore } from '../data/person.store';
                   <view class="size-8 items-center justify-center rounded-md bg-brand/10 dark:bg-brand-light/15">
                      <ng-icon name="lucideTrash2" [size]="18" class="text-brand dark:text-brand-light" />
                   </view>
-                  <text class="flex-1 text-base text-brand dark:text-brand-light">Eliminar persona</text>
+                  <text class="flex-1 text-base text-brand dark:text-brand-light">Borrar persona</text>
                </pressable>
             </view>
 
             @if (android) {
                <tab-safe-area-view [edges]="['bottom']" />
             }
-            @if (confirmingDelete()) {
-               <!-- Android's confirmation: Material 3's dialog, as in Ajustes. iOS keeps its own alert. -->
-               <ui-host
-                  [matchContents]="true"
-                  [attr.colorScheme]="scheme.current()"
-                  [attr.seedColor]="brandSeed"
-               >
-                  <ui-alert (dismiss)="confirmingDelete.set(false)">
-                     <ui-slot name="title"><ui-text [text]="deleteTitle()" /></ui-slot>
-                     <ui-slot name="text"><ui-text [text]="deleteMessage" /></ui-slot>
-                     <ui-slot name="confirmButton">
-                        <ui-text-button [colors]="destructiveButton()" (press)="delete()">
-                           <ui-text text="Eliminar" />
-                        </ui-text-button>
-                     </ui-slot>
-                     <ui-slot name="dismissButton">
-                        <ui-text-button (press)="confirmingDelete.set(false)">
-                           <ui-text text="Cancelar" />
-                        </ui-text-button>
-                     </ui-slot>
-                  </ui-alert>
-               </ui-host>
-            }
+            <confirm-dialog
+               [open]="confirmingDelete()"
+               [title]="deleteTitle()"
+               [message]="deleteMessage"
+               confirm="Borrar"
+               (confirmed)="delete()"
+               (dismissed)="confirmingDelete.set(false)"
+            />
          } @else if (store.loading()) {
-            <text class="text-center text-ink-muted dark:text-neutral-300">Cargando...</text>
+            <text class="py-12 text-center text-ink-muted dark:text-neutral-300">Cargando...</text>
          } @else {
-            <text class="text-center text-ink-muted dark:text-neutral-300">No se encontró la persona</text>
+            <view class="gap-6 py-12">
+               <text class="text-center text-base text-ink-muted dark:text-neutral-300">No se encontró la persona. Puede que se haya borrado.</text>
+               <pressable
+                  accessibilityRole="button"
+                  (press)="back()"
+                  class="min-h-13 items-center justify-center rounded-full bg-control px-6 transition-colors
+                         hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700"
+               >
+                  <text class="text-base font-medium text-black dark:text-neutral-50">Volver a Personas</text>
+               </pressable>
+            </view>
          }
       </scroll-view>
       <app-bar title="Ficha" [largeTitle]="false" [tabBarHidden]="true">
@@ -188,10 +187,10 @@ export class PersonScreen implements OnInit{
    
    private readonly store = inject(PersonStore);
 
-   protected readonly scheme = inject(ColorScheme);
    protected readonly android = nativePlatform() === 'android';
-   /** The brand crimson (--color-brand in styles.css): Compose derives the dialog's palette from it. */
-   protected readonly brandSeed = '#d70032';
+
+   /** From the accessibility text sizes the cédula takes the whole width, with "Copiar" under it. */
+   protected readonly stacked = computed(() => this.accessibility.fontScale() >= STACK_FONT_SCALE);
 
    readonly id = input<string>();
 
@@ -235,12 +234,8 @@ export class PersonScreen implements OnInit{
 
    /** Whether Android's Material 3 confirmation is open. */
    protected readonly confirmingDelete = signal(false);
-   protected readonly deleteTitle = computed(() => `¿Eliminar a ${this.person()?.name}?`);
+   protected readonly deleteTitle = computed(() => `¿Borrar a ${this.person()?.name}?`);
    protected readonly deleteMessage = 'Se borrarán su tipo de sangre, su cédula y su contacto de este teléfono. No se puede deshacer.';
-   /** The confirming button in the brand's crimson; brand-light where the dialog is dark. */
-   protected readonly destructiveButton = computed<UiButtonColors>(() => ({
-      contentColor: this.scheme.current() === 'dark' ? '#ff5c7a' : '#d70032',
-   }));
 
    protected async confirmDelete(): Promise<void> {
       if (this.android) {
@@ -250,7 +245,7 @@ export class PersonScreen implements OnInit{
       }
       const sure = await this.dialogs.confirm(this.deleteTitle(), {
          message: this.deleteMessage,
-         confirm: 'Eliminar',
+         confirm: 'Borrar',
          cancel: 'Cancelar',
          destructive: true,
       });
@@ -259,12 +254,27 @@ export class PersonScreen implements OnInit{
 
    protected async delete(): Promise<void> {
       this.confirmingDelete.set(false);
-      await this.store.remove(this.id()!)
+      try {
+         await this.store.remove(this.id()!)
+      } catch (error) {
+         console.error('PersonScreen.delete', error);
+         this.haptics.notify('error');
+         void this.dialogs.tell('No se pudo borrar', 'La persona sigue en este teléfono. Inténtalo de nuevo.');
+         return;
+      }
+      this.accessibility.announce('Persona borrada');
+      // Android's own small confirmation; on iOS the list it goes back to no longer has the row.
+      this.dialogs.notify('Persona borrada');
+      this.navigation.back();
+   }
+
+   protected back(): void {
       this.navigation.back();
    }
 }
 
 const COPIED_MS = 2000;
+const STACK_FONT_SCALE = 1.6;
 
 
 /** 3-3-4, the way a 10-digit cédula is read aloud at a desk; anything else is shown as typed. */

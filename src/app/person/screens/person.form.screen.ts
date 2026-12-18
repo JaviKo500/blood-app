@@ -1,15 +1,16 @@
-import { Component, computed, inject, input, OnInit, signal } from "@angular/core";
-import { email, FieldTree, form, FormField, maxLength, pattern, required, submit } from "@angular/forms/signals";
+import { Component, computed, effect, inject, input, OnInit, signal, viewChild } from "@angular/core";
+import { email, FieldTree, form, FormField, maxLength, pattern, required, submit, validate } from "@angular/forms/signals";
 import { KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from "@ng-native/components";
 import { NgIcon } from "@ng-native/icons";
-import { Accessibility, ColorScheme } from "@ng-native/device";
+import { Accessibility, ColorScheme, Dialogs } from "@ng-native/device";
 import { Haptics } from "@ng-native/expo/haptics";
 import { nativePlatform } from "@ng-native/fabric";
 import { NativeNavigation, TabSafeAreaView } from "@ng-native/router";
 import { AppBar } from "../../shared/appbar.shared";
+import { ConfirmDialog } from "../../shared/confirm-dialog.shared";
 import { bloodTypeGlyph, spokenBloodType } from "../components/person-list";
 import { PersonField } from "../components/person-field";
-import { NewPersonModel } from "../model/person.model";
+import { cedulaProblem, NewPersonModel } from "../model/person.model";
 import { PersonStore } from "../data/person.store";
 import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
 
@@ -17,7 +18,7 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
    selector: 'person-form-screen',
    imports: [
       View, ScrollView, KeyboardAvoidingView, Text, TextInput, Pressable, NgIcon, FormField,
-      AppBar, TabSafeAreaView, PersonField,
+      AppBar, TabSafeAreaView, PersonField, ConfirmDialog,
    ],
    template:`
       <keyboard-avoiding-view class="flex-1 bg-neutral-100 dark:bg-neutral-950">
@@ -25,7 +26,7 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
             contentInsetAdjustmentBehavior="automatic"
             keyboardShouldPersistTaps="handled"
             class="flex-1"
-            contentContainerClass="grow gap-8 px-6 pt-4 min-pb-safe-8"
+            contentContainerClass="grow gap-8 px-6 pt-4 min-pb-safe-8 w-full max-w-2xl self-center"
          >
             <view class="gap-2">
                <text accessibilityRole="header"
@@ -34,11 +35,11 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
                </text>
                <view class="gap-3 rounded-xl bg-white p-4 shadow-lg shadow-slate-900/5
                             dark:border-hairline dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none">
-                  <person-field icon="lucideUser" [focused]="focused() === 'name'" [error]="errorOf(person.name)">
+                  <person-field icon="lucideUser" label="Nombres" [focused]="focused() === 'name'" [error]="errorOf(person.name)">
                      <text-input #name
                         [formField]="person.name"
                         accessibilityLabel="Nombres"
-                        placeholder="Nombres"
+                        placeholder="Como en la cédula"
                         autoCapitalize="words"
                         textContentType="givenName"
                         autoComplete="given-name"
@@ -49,14 +50,15 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
                         (blur)="focused.set(null)"
                         [placeholderTextColor]="placeholderColor()"
                         [selectionColor]="caretColor()"
-                        class="flex-1 py-3 text-base text-black dark:text-neutral-50"
+                        [hitSlop]="fieldSlop"
+                        class="py-1 text-base text-black dark:text-neutral-50"
                      />
                   </person-field>
-                  <person-field icon="lucideUser" [focused]="focused() === 'lastName'" [error]="errorOf(person.lastName)">
+                  <person-field icon="lucideUser" label="Apellidos" [focused]="focused() === 'lastName'" [error]="errorOf(person.lastName)">
                      <text-input #lastName
                         [formField]="person.lastName"
                         accessibilityLabel="Apellidos"
-                        placeholder="Apellidos"
+                        placeholder="Los dos apellidos"
                         autoCapitalize="words"
                         textContentType="familyName"
                         autoComplete="family-name"
@@ -67,23 +69,25 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
                         (blur)="focused.set(null)"
                         [placeholderTextColor]="placeholderColor()"
                         [selectionColor]="caretColor()"
-                        class="flex-1 py-3 text-base text-black dark:text-neutral-50"
+                        [hitSlop]="fieldSlop"
+                        class="py-1 text-base text-black dark:text-neutral-50"
                      />
                   </person-field>
-                  <person-field icon="lucideIdCard" [focused]="focused() === 'dni'" [error]="errorOf(person.dni)">
+                  <person-field icon="lucideIdCard" label="Cédula" [focused]="focused() === 'dni'" [error]="errorOf(person.dni)">
                      <text-input #dni
                         [formField]="person.dni"
                         accessibilityLabel="Cédula"
-                        placeholder="Cédula (10 dígitos)"
+                        placeholder="10 dígitos"
                         keyboardType="number-pad"
                         returnKeyType="next"
                         submitBehavior="submit"
                         (submitEditing)="phone.focus()"
-                        (focus)="focused.set('dni')"
+                        (focus)="focusDni()"
                         (blur)="focused.set(null)"
                         [placeholderTextColor]="placeholderColor()"
                         [selectionColor]="caretColor()"
-                        class="flex-1 py-3 text-base tabular-nums text-black dark:text-neutral-50"
+                        [hitSlop]="fieldSlop"
+                        class="py-1 text-base tabular-nums text-black dark:text-neutral-50"
                      />
                   </person-field>
                </view>
@@ -132,6 +136,17 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
                         </view>
                      }
                   </view>
+                  <pressable
+                     accessibilityRole="button"
+                     accessibilityLabel="Agregar otro tipo de sangre"
+                     accessibilityHint="Abre tus tipos de sangre. Lo que has escrito aquí se conserva"
+                     (press)="openBloodTypes()"
+                     class="min-h-11 flex-row items-center gap-2 self-start rounded-xl px-1 transition-colors
+                            hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                  >
+                     <ng-icon name="lucidePlus" [size]="18" class="text-ink-muted dark:text-neutral-300" />
+                     <text class="text-base text-black dark:text-neutral-50">¿No está en la lista? Agregar otro tipo</text>
+                  </pressable>
                   @if (errorOf(person.bloodTypeCode); as message) {
                      <view class="flex-row items-center gap-1.5 px-1 pt-1">
                         <ng-icon name="lucideCircleAlert" [size]="14" class="text-brand dark:text-brand-light" />
@@ -148,11 +163,11 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
                </text>
                <view class="gap-3 rounded-xl bg-white p-4 shadow-lg shadow-slate-900/5
                             dark:border-hairline dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none">
-                  <person-field icon="lucidePhone" [focused]="focused() === 'phone'" [error]="errorOf(person.phone)">
+                  <person-field icon="lucidePhone" label="Teléfono" [focused]="focused() === 'phone'" [error]="errorOf(person.phone)">
                      <text-input #phone
                         [formField]="person.phone"
                         accessibilityLabel="Teléfono"
-                        placeholder="Teléfono"
+                        placeholder="Opcional"
                         keyboardType="phone-pad"
                         textContentType="telephoneNumber"
                         autoComplete="tel"
@@ -163,14 +178,15 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
                         (blur)="focused.set(null)"
                         [placeholderTextColor]="placeholderColor()"
                         [selectionColor]="caretColor()"
-                        class="flex-1 py-3 text-base tabular-nums text-black dark:text-neutral-50"
+                        [hitSlop]="fieldSlop"
+                        class="py-1 text-base tabular-nums text-black dark:text-neutral-50"
                      />
                   </person-field>
-                  <person-field icon="lucideMail" [focused]="focused() === 'email'" [error]="errorOf(person.email)">
+                  <person-field icon="lucideMail" label="Correo" [focused]="focused() === 'email'" [error]="errorOf(person.email)">
                      <text-input #mail
                         [formField]="person.email"
                         accessibilityLabel="Correo"
-                        placeholder="Correo"
+                        placeholder="Opcional"
                         keyboardType="email-address"
                         autoCapitalize="none"
                         [autoCorrect]="false"
@@ -181,30 +197,58 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
                         (blur)="focused.set(null)"
                         [placeholderTextColor]="placeholderColor()"
                         [selectionColor]="caretColor()"
-                        class="flex-1 py-3 text-base text-black dark:text-neutral-50"
+                        [hitSlop]="fieldSlop"
+                        class="py-1 text-base text-black dark:text-neutral-50"
                      />
                   </person-field>
                </view>
                <text class="px-4 text-sm text-ink-muted dark:text-neutral-300">Solo se guarda en este teléfono.</text>
             </view>
 
-            <pressable
-               accessibilityRole="button"
-               [disabled]="person().submitting()"
-               (press)="save()"
-               class="min-h-13 items-center justify-center rounded-full bg-brand px-6 transition-colors hover:bg-brand-pressed"
-            >
-               <text class="text-base font-medium text-white">{{ editing() ? 'Guardar cambios' : 'Guardar' }}</text>
-            </pressable>
+            <view class="gap-2">
+               @if (failed()) {
+                  <view class="flex-row items-center gap-1.5 px-1">
+                     <ng-icon name="lucideCircleAlert" [size]="14" class="text-brand dark:text-brand-light" />
+                     <text accessibilityRole="alert" class="flex-1 text-sm text-brand dark:text-brand-light">
+                        No se pudo guardar. Lo que escribiste sigue aquí; inténtalo de nuevo.
+                     </text>
+                  </view>
+               }
+               <pressable
+                  accessibilityRole="button"
+                  [disabled]="person().submitting()"
+                  [accessibilityState]="{ disabled: person().submitting(), busy: person().submitting() }"
+                  (press)="save()"
+                  [class]="person().submitting() ? 'opacity-60' : ''"
+                  class="min-h-13 items-center justify-center rounded-full bg-brand px-6 transition-colors hover:bg-brand-pressed"
+               >
+                  <text class="text-base font-medium text-white">{{ editing() ? 'Guardar cambios' : 'Guardar' }}</text>
+               </pressable>
+            </view>
 
             @if (android) {
                <tab-safe-area-view [edges]="['bottom']" />
             }
+            <confirm-dialog
+               [open]="confirmingDiscard()"
+               [title]="discardTitle"
+               [message]="discardMessage"
+               confirm="Descartar"
+               cancel="Seguir editando"
+               (confirmed)="discard()"
+               (dismissed)="confirmingDiscard.set(false)"
+            />
          </scroll-view>
       </keyboard-avoiding-view>
       <app-bar [title]="editing() ? 'Editar persona' : 'Nueva persona'" [largeTitle]="false" [tabBarHidden]="true" />
    `,
-   host: { style: 'flex: 1' },
+   // The page's host is its screen: with changes not saved it refuses the swipe, Back and the bar's
+   // arrow, and is told of the attempt, which is when it asks.
+   host: {
+      style: 'flex: 1',
+      '[preventNativeDismiss]': 'dirty()',
+      '(nativeDismissCancelled)': 'confirmDiscard()',
+   },
 })
 
 export class PersonFormScreen implements OnInit {
@@ -212,6 +256,7 @@ export class PersonFormScreen implements OnInit {
    private readonly haptics = inject(Haptics);
    private readonly accessibility = inject(Accessibility);
    private readonly scheme = inject(ColorScheme);
+   private readonly dialogs = inject(Dialogs);
    private readonly store = inject(PersonStore);
    private readonly bloodTypes = inject(BloodTypeStore);
   
@@ -228,13 +273,50 @@ export class PersonFormScreen implements OnInit {
       required(path.dni, { message: 'Escribe la cédula' });
       maxLength(path.dni, 10);
       pattern(path.dni, /^\d{10}$/, { message: 'La cédula tiene 10 dígitos' });
+      // A wrong cédula is worse than a missing one: the last digit has to check the other nine.
+      validate(path.dni, ({ value }) => {
+         const message = /^\d{10}$/.test(value()) ? cedulaProblem(value()) : '';
+         return message ? { kind: 'cedula', message } : null;
+      });
+      // The cédula is unique in the database; said here, in words, before the insert fails.
+      validate(path.dni, ({ value }) => {
+         const other = this.store.persons().find(p => p.dni.trim() === value().trim() && p.id !== this.id());
+         return other ? { kind: 'repeated', message: `Ya tienes a ${other.name} ${other.lastName} con esta cédula` } : null;
+      });
       required(path.bloodTypeCode, { message: 'Elige el tipo de sangre' });
-      pattern(path.phone, /^\+?[\d ]{7,15}$/, { message: 'Revisa el número: solo dígitos' });
+      pattern(path.phone, /^\+?[\d ]{7,15}$/, { message: 'Revisa el número: entre 7 y 15 dígitos' });
       email(path.email, { message: 'Revisa el correo' });
    });
 
    /** Which field has the keyboard, for its crimson ring. */
    protected readonly focused = signal<string | null>(null);
+   /** Room above and below a field's input, so a tap on its label lands on the input too. */
+   protected readonly fieldSlop = { top: 24, bottom: 8 };
+
+   /** What the form held when it opened, or when the person being edited arrived. */
+   private readonly opened = signal(JSON.stringify(this.data()));
+   /** Whether leaving now would lose something typed. */
+   protected readonly dirty = computed(() => JSON.stringify(this.data()) !== this.opened());
+   /** Whether the last save failed for a reason no field explains. */
+   protected readonly failed = signal(false);
+
+   private readonly dniInput = viewChild<TextInput>('dni');
+
+   constructor() {
+      // iOS's number pad has no key to move on or to put it away: once the cédula is whole the
+      // keyboard goes by itself, and the blood types it was covering are next.
+      effect(() => {
+         const dni = this.data().dni;
+         if (this.focused() === 'dni' && dni !== this.dniAtFocus && this.person.dni().valid()) this.dniInput()?.blur();
+      });
+   }
+
+   /** The cédula as it was when its field took the keyboard: one already whole is left to be edited. */
+   private dniAtFocus = '';
+   protected focusDni(): void {
+      this.dniAtFocus = this.data().dni;
+      this.focused.set('dni');
+   }
 
    /**
     * The standard types and the ones added in Ajustes, four to a row; two from the accessibility
@@ -255,6 +337,8 @@ export class PersonFormScreen implements OnInit {
 
    async ngOnInit(): Promise<void> {
       void this.bloodTypes.load();
+      // The cédula is checked against everyone the phone has.
+      if (!this.store.persons().length) void this.store.load();
       const id = this.id();
       if (!id) return;
       const person = await this.store.get(id);
@@ -264,6 +348,7 @@ export class PersonFormScreen implements OnInit {
       }
       const { name, lastName, dni, bloodTypeCode, phone = '', email = '' } = person;
       this.data.set({ name, lastName, dni, bloodTypeCode, phone, email });
+      this.opened.set(JSON.stringify(this.data()));
    }
 
    /** A field's first error, once the person has left it or tried to save. */
@@ -278,21 +363,62 @@ export class PersonFormScreen implements OnInit {
       this.haptics.select();
    }
 
+   /** Tus tipos de sangre, pushed over the form: it is still here, as it was, on the way back. */
+   protected openBloodTypes(): void {
+      void this.navigation.push(['/home/blood-types']);
+   }
+
    protected async save(): Promise<void> {
+      this.failed.set(false);
       await submit(this.person, {
          action: async () => {
             const { phone, email, ...rest } = this.data();
             const input = {...rest, phone: phone || undefined, email: email || undefined};
-            if ( this.editing() ) {
-               await this.store.update( this.id()!, input )               
-            } else {
-               await this.store.create( input );
+            try {
+               if ( this.editing() ) {
+                  await this.store.update( this.id()!, input )
+               } else {
+                  await this.store.create( input );
+               }
+            } catch (error) {
+               console.error('PersonFormScreen.save', error);
+               this.failed.set(true);
+               this.haptics.notify('error');
+               this.accessibility.announce('No se pudo guardar');
+               return;
             }
             this.haptics.notify('success');
             this.navigation.back();
          },
          onInvalid: () => this.haptics.notify('error'),
       });
+   }
+
+   /** Whether Android's Material 3 confirmation is open. */
+   protected readonly confirmingDiscard = signal(false);
+   protected readonly discardTitle = '¿Descartar los cambios?';
+   protected readonly discardMessage = 'Lo que has escrito no se guardará.';
+
+   /** Asked when a swipe, Back or the bar's arrow was refused because something is not saved. */
+   protected async confirmDiscard(): Promise<void> {
+      if (this.android) {
+         // The system's AlertDialog on Android is AppCompat's, which predates Material 3.
+         this.confirmingDiscard.set(true);
+         return;
+      }
+      const sure = await this.dialogs.confirm(this.discardTitle, {
+         message: this.discardMessage,
+         confirm: 'Descartar',
+         cancel: 'Seguir editando',
+         destructive: true,
+      });
+      if (sure) this.discard();
+   }
+
+   protected discard(): void {
+      this.confirmingDiscard.set(false);
+      // A back the app asks for is not refused, whatever the form holds.
+      this.navigation.back();
    }
 }
 
