@@ -33,7 +33,16 @@
     "plugins": [
       "@ng-native/metro",
       "expo-status-bar",
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#D70032"
+        }
+      ]
     ]
   }
 }
