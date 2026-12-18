@@ -25,6 +25,7 @@ import {
    lucideChevronLeft,
    lucideEye,
    lucideCamera,
+   lucideUsers,
 } from '@ng-icons/lucide';
 
 import { routes } from "./app.routes";
@@ -57,6 +58,7 @@ export const appConfig = {
          lucideChevronLeft,
          lucideEye,
          lucideCamera,
+         lucideUsers,
       }),
    ],
 };
