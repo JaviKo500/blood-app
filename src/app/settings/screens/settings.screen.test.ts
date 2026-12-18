@@ -1,23 +1,18 @@
 import { Dialogs } from '@ng-native/device';
 import { Storage } from '@ng-native/expo/async-storage';
-import { openDatabasesWith } from '@ng-native/expo/database';
+import { Haptics } from '@ng-native/expo/haptics';
 import { Store } from '@ng-native/expo/store';
 import { NativeNavigation } from '@ng-native/router';
-import { injectService, memoryDatabase, render, screen, userEvent, type FakeFabricNode } from '@ng-native/testing';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { injectService, render, screen, userEvent, type FakeFabricNode } from '@ng-native/testing';
+import { expect, test, vi } from 'vitest';
 import { SettingsScreen } from './settings.screen.ts';
 import { appConfig } from '../../app.config.ts';
 import { SqliteBloodTypeRepository } from '../../blood-type/data/sqlite-blood-type.repository.ts';
-import { bloodDatabase } from '../../core/data/app.database.ts';
-
-let restore: () => void;
+import { SqlitePersonRepository } from '../../person/data/sqlite-person.repository.ts';
+import { javiko, pablo, seedPersons, useMemoryDatabase } from '../../testing/database.ts';
 
 // The screen counts the custom blood types, so it reads the database: a fresh in-memory one.
-beforeEach(() => (restore = openDatabasesWith(() => memoryDatabase())));
-afterEach(async () => {
-  await bloodDatabase.close();
-  restore();
-});
+useMemoryDatabase();
 
 function setup(stored: Record<string, string> = {}, agrees = false) {
   const disk = new Map(Object.entries(stored));
@@ -27,14 +22,16 @@ function setup(stored: Record<string, string> = {}, agrees = false) {
     remove: async (key) => void disk.delete(key),
   });
   const confirm = vi.fn(async () => agrees);
+  const notify = vi.fn();
   const navigation = { push: vi.fn(async () => true), back: vi.fn() };
   const providers = [
     ...appConfig.providers,
     { provide: Storage, useValue: storage },
-    { provide: Dialogs, useValue: { confirm } },
+    { provide: Dialogs, useValue: { confirm, notify } },
+    { provide: Haptics.SOURCE, useValue: null },
     { provide: NativeNavigation, useValue: navigation },
   ];
-  return { disk, storage, confirm, navigation, providers };
+  return { disk, storage, confirm, notify, navigation, providers };
 }
 
 /** The native segmented picker: off a device it commits as a plain view carrying its props. */
@@ -105,4 +102,48 @@ test('counts the custom blood types on the row', async () => {
   await render(SettingsScreen, { providers });
 
   expect(await screen.findByRole('button', { name: 'Tipos de sangre, 1 propio' })).toBeTruthy();
+});
+
+test('keeps everything when the confirmation is refused', async () => {
+  await seedPersons([pablo, javiko]);
+  const { providers } = setup({}, false);
+  await render(SettingsScreen, { providers });
+
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Borrar todos los datos' }));
+
+  expect(await injectService(SqlitePersonRepository, { providers: [SqlitePersonRepository] }).list()).toHaveLength(2);
+});
+
+test('deletes every person and custom blood type once confirmed, and keeps the standard types', async () => {
+  await seedPersons([pablo, javiko]);
+  const types = injectService(SqliteBloodTypeRepository, { providers: [SqliteBloodTypeRepository] });
+  await types.create('BOMBAY');
+  const { notify, providers } = setup({}, true);
+  await render(SettingsScreen, { providers });
+
+  await userEvent.setup().press(await screen.findByRole('button', { name: 'Borrar todos los datos' }));
+  await vi.waitFor(() => expect(notify).toHaveBeenCalledWith('Datos borrados'));
+
+  expect(await injectService(SqlitePersonRepository, { providers: [SqlitePersonRepository] }).list()).toEqual([]);
+  expect((await types.list()).map((type) => type.code)).toEqual(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']);
+  expect(await screen.findByRole('button', { name: 'Tipos de sangre' })).toBeTruthy();
+});
+
+test('opens sharing and receiving from their rows', async () => {
+  const { navigation, providers } = setup();
+  await render(SettingsScreen, { providers });
+  const user = userEvent.setup();
+
+  await user.press(screen.getByRole('button', { name: 'Compartir personas' }));
+  await user.press(screen.getByRole('button', { name: 'Recibir personas' }));
+
+  expect(navigation.push).toHaveBeenCalledWith(['/settings/share']);
+  expect(navigation.push).toHaveBeenCalledWith(['/settings/scan']);
+});
+
+test('says the data only leaves in a code the user shows', async () => {
+  const { providers } = setup();
+  await render(SettingsScreen, { providers });
+
+  expect(screen.getByText(/solo salen cuando tú muestras un código QR/)).toBeTruthy();
 });

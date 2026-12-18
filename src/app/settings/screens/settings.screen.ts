@@ -2,7 +2,9 @@ import { Component, computed, inject, OnInit, signal } from "@angular/core";
 import { Text, View, Pressable, ScrollView, } from "@ng-native/components";
 import { AppBar } from "../../shared/appbar.shared";
 import { NativeNavigation, TabSafeAreaView } from "@ng-native/router";
-import { ColorScheme, Dialogs } from "@ng-native/device";
+import { Accessibility, ColorScheme, Dialogs } from "@ng-native/device";
+import { Haptics } from "@ng-native/expo/haptics";
+import { PersonStore } from "../../person/data/person.store";
 import { nativePlatform } from "@ng-native/fabric";
 import {
    UiHost,
@@ -105,13 +107,48 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
          <view class="gap-2">
             <text accessibilityRole="header"
                class="px-4 text-xs font-medium uppercase tracking-wide text-ink-muted dark:text-neutral-300">
+               Copiar a otro teléfono
+            </text>
+            <view class="overflow-hidden rounded-xl bg-white shadow-lg shadow-slate-900/5
+                         dark:border-hairline dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none">
+               <pressable accessibilityRole="button"
+                  accessibilityHint="Elige personas y muestra sus códigos QR"
+                  (press)="openShare()"
+                  class="min-h-14 flex-row items-center gap-3 px-4 py-2 transition-colors
+                         hover:bg-neutral-100 dark:hover:bg-neutral-800">
+                  <view class="size-8 items-center justify-center rounded-md bg-control dark:bg-neutral-800">
+                     <ng-icon name="lucideQrCode" [size]="18" class="text-black dark:text-neutral-50" />
+                  </view>
+                  <text class="flex-1 text-base text-black dark:text-neutral-50">Compartir personas</text>
+                  <ng-icon name="lucideChevronRight" [size]="18" class="text-ink-muted dark:text-neutral-300" />
+               </pressable>
+               <view class="ml-15 h-hairline bg-neutral-200 dark:bg-neutral-800"></view>
+               <pressable accessibilityRole="button"
+                  accessibilityHint="Abre la cámara para leer los códigos QR de otro teléfono"
+                  (press)="openScan()"
+                  class="min-h-14 flex-row items-center gap-3 px-4 py-2 transition-colors
+                         hover:bg-neutral-100 dark:hover:bg-neutral-800">
+                  <view class="size-8 items-center justify-center rounded-md bg-control dark:bg-neutral-800">
+                     <ng-icon name="lucideScanLine" [size]="18" class="text-black dark:text-neutral-50" />
+                  </view>
+                  <text class="flex-1 text-base text-black dark:text-neutral-50">Recibir personas</text>
+                  <ng-icon name="lucideChevronRight" [size]="18" class="text-ink-muted dark:text-neutral-300" />
+               </pressable>
+            </view>
+            <text class="px-4 text-sm text-ink-muted dark:text-neutral-300">
+               Un teléfono muestra códigos QR y el otro los lee con la cámara. Sin internet.
+            </text>
+         </view>
+         <view class="gap-2">
+            <text accessibilityRole="header"
+               class="px-4 text-xs font-medium uppercase tracking-wide text-ink-muted dark:text-neutral-300">
                Datos y privacidad
             </text>
             <view class="overflow-hidden rounded-xl bg-white shadow-lg shadow-slate-900/5
                          dark:border-hairline dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none">
                <!-- Fila destructiva -->
                <pressable accessibilityRole="button"
-                  accessibilityHint="Pide confirmación y borra para siempre todas las personas guardadas"
+                  accessibilityHint="Pide confirmación y borra para siempre las personas y tus tipos de sangre propios"
                   (press)="confirmDeleteAll()"
                   class="min-h-14 flex-row items-center gap-3 px-4 py-2 transition-colors
                          hover:bg-neutral-100 dark:hover:bg-neutral-800">
@@ -124,7 +161,7 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
             <!-- The group's footer: the privacy promise. Not "only on this phone": the system's
                  own backup may include the app's data. -->
             <text class="px-4 text-sm text-ink-muted dark:text-neutral-300">
-               Tus datos se guardan en este teléfono. La app no tiene cuentas y no los envía a ningún servidor.
+               Tus datos se guardan en este teléfono. La app no tiene cuentas ni servidor: solo salen cuando tú muestras un código QR.
             </text>
          </view>
          <text class="text-center text-sm text-ink-muted dark:text-neutral-300">Versión 1.0.0</text>
@@ -143,7 +180,7 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
                <ui-alert (dismiss)="confirmingDelete.set(false)">
                   <ui-slot name="title"><ui-text text="¿Borrar todos los datos?" /></ui-slot>
                   <ui-slot name="text">
-                     <ui-text text="Se borrarán todas las personas guardadas en este teléfono. No se puede deshacer." />
+                     <ui-text [text]="deleteMessage" />
                   </ui-slot>
                   <ui-slot name="confirmButton">
                      <ui-text-button [colors]="destructiveButton()" (press)="deleteAll()">
@@ -168,6 +205,10 @@ export class SettingsScreen implements OnInit {
    private readonly dialogs = inject(Dialogs);
    private readonly navigation = inject(NativeNavigation);
    private readonly bloodTypes = inject(BloodTypeStore);
+   private readonly persons = inject(PersonStore);
+   private readonly haptics = inject(Haptics);
+   private readonly accessibility = inject(Accessibility);
+   protected readonly deleteMessage = 'Se borrarán todas las personas y tus tipos de sangre propios de este teléfono. No se puede deshacer.';
    protected readonly scheme = inject(ColorScheme);
    protected readonly android = nativePlatform() === 'android';
    /** The brand crimson (--color-brand in styles.css): Compose derives the control's palette from it. */
@@ -196,6 +237,14 @@ export class SettingsScreen implements OnInit {
       void this.bloodTypes.load();
    }
 
+   protected openShare(): void {
+      void this.navigation.push(['/settings/share']);
+   }
+
+   protected openScan(): void {
+      void this.navigation.push(['/settings/scan']);
+   }
+
    protected openBloodTypes(): void {
       void this.navigation.push(['/settings/blood-types']);
    }
@@ -218,7 +267,7 @@ export class SettingsScreen implements OnInit {
          return;
       }
       const sure = await this.dialogs.confirm('¿Borrar todos los datos?', {
-         message: 'Se borrarán todas las personas guardadas en este teléfono. No se puede deshacer.',
+         message: this.deleteMessage,
          confirm: 'Borrar todo',
          cancel: 'Cancelar',
          destructive: true,
@@ -226,8 +275,20 @@ export class SettingsScreen implements OnInit {
       if (sure) this.deleteAll();
    }
 
-   protected deleteAll(): void {
+   protected async deleteAll(): Promise<void> {
       this.confirmingDelete.set(false);
-      // TODO: clear the people store once persistence exists; the list is sample data for now.
+      try {
+         // People first: a custom type goes only once no one has it.
+         await this.persons.removeAll();
+         await this.bloodTypes.removeAllCustom();
+      } catch (error) {
+         console.error('SettingsScreen.deleteAll', error);
+         this.haptics.notify('error');
+         void this.dialogs.tell('No se pudieron borrar los datos', 'Inténtalo de nuevo.');
+         return;
+      }
+      this.haptics.notify('success');
+      this.accessibility.announce('Datos borrados');
+      this.dialogs.notify('Datos borrados');
    }
 }
