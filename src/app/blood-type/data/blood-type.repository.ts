@@ -7,4 +7,6 @@ export abstract class BloodTypeRepository {
    abstract create(code: string): Promise<BloodType>;
    /** Removes a custom type; rejects with BloodTypeInUseError while a person has it. */
    abstract remove(code: string): Promise<void>;
+   /** Removes every custom type no person has; the standard ones always stay. */
+   abstract removeAllCustom(): Promise<void>;
 }

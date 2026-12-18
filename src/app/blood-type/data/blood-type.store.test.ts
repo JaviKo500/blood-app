@@ -26,6 +26,10 @@ class FakeBloodTypeRepository extends BloodTypeRepository {
     if (this.inUse) throw new BloodTypeInUseError(this.inUse);
     this.rows.splice(this.rows.findIndex((type) => type.code === code), 1);
   }
+
+  async removeAllCustom(): Promise<void> {
+    this.rows.splice(0, this.rows.length, ...this.rows.filter((type) => !type.custom));
+  }
 }
 
 function storeWith(repository: BloodTypeRepository): BloodTypeStore {
@@ -113,4 +117,15 @@ test('keeps a type the repository refuses to remove', async () => {
 
   await expect(store.remove('BOMBAY')).rejects.toThrow('Lo usan 2 personas. Cámbiales el tipo antes de borrarlo.');
   expect(codes(store.types())).toEqual(['A+', 'O-', 'BOMBAY']);
+});
+
+test('removes every custom type and keeps the standard ones', async () => {
+  const repository = new FakeBloodTypeRepository();
+  const store = storeWith(repository);
+  await store.load();
+  await store.create('BOMBAY');
+
+  await store.removeAllCustom();
+
+  expect(codes(store.types())).toEqual(['A+', 'O-']);
 });

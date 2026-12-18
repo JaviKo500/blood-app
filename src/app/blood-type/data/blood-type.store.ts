@@ -53,4 +53,9 @@ export class BloodTypeStore {
       await this.repository.remove( code );
       this._types.update( types => types.filter( t => t.code !== code ) );
    }
+
+   async removeAllCustom(): Promise<void> {
+      await this.repository.removeAllCustom();
+      this._types.set( await this.repository.list() );
+   }
 }

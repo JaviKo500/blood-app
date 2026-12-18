@@ -45,4 +45,11 @@ export class SqliteBloodTypeRepository extends BloodTypeRepository {
       // is_custom = 1: a standard type is never deleted, whoever asks.
       await db.runAsync( 'DELETE FROM blood_type WHERE code = ? AND is_custom = 1', code );
    }
+
+   async removeAllCustom(): Promise<void> {
+      const db = await bloodDatabase.ready();
+      await db.runAsync(
+         'DELETE FROM blood_type WHERE is_custom = 1 AND code NOT IN (SELECT blood_type_code FROM person)'
+      );
+   }
 }

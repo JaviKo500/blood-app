@@ -87,3 +87,14 @@ test('lets a person have a custom type', async () => {
 
   expect(person.bloodTypeCode).toBe('BOMBAY');
 });
+
+test('removes every custom type no one has, and never a standard one', async () => {
+  const types = repository();
+  await types.create('BOMBAY');
+  await types.create('RARO');
+  await persons().create({ name: 'Ana', lastName: 'Pérez', dni: '0105566046', bloodTypeCode: 'RARO' });
+
+  await types.removeAllCustom();
+
+  expect(await codes()).toEqual([...STANDARD, 'RARO']);
+});
