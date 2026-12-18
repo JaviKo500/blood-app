@@ -38,6 +38,12 @@
       "expo-status-bar",
       "expo-sqlite",
       [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Tipo+ usa Face ID para que solo tú abras tus datos."
+        }
+      ],
+      [
         "expo-camera",
         {
           "cameraPermission": "Tipo+ usa la cámara para leer el código QR que muestra otro teléfono.",

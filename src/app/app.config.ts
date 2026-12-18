@@ -27,6 +27,8 @@ import {
    lucideCamera,
    lucideUsers,
    lucideShare2,
+   lucideLock,
+   lucideShieldCheck,
 } from '@ng-icons/lucide';
 
 import { routes } from "./app.routes";
@@ -61,6 +63,8 @@ export const appConfig = {
          lucideCamera,
          lucideUsers,
          lucideShare2,
+         lucideLock,
+         lucideShieldCheck,
       }),
    ],
 };

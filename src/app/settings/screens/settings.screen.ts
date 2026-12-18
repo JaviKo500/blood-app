@@ -1,5 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from "@angular/core";
-import { Text, View, Pressable, ScrollView, } from "@ng-native/components";
+import { Text, View, Pressable, ScrollView, Switch } from "@ng-native/components";
 import { AppBar } from "../../shared/appbar.shared";
 import { NativeNavigation, TabSafeAreaView } from "@ng-native/router";
 import { Accessibility, ColorScheme, Dialogs } from "@ng-native/device";
@@ -20,12 +20,14 @@ import { ThemePreference } from "../../shared/theme.shared";
 import { UiAlertDialog, UiTextButton, type UiButtonColors } from "../../shared/alert-dialog.shared";
 import { NgIcon } from "@ng-native/icons";
 import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
+import { LockStore } from "../../lock/data/lock.store";
+import { LockChange, NO_SCREEN_LOCK_MESSAGE, NO_SCREEN_LOCK_TITLE } from "../../lock/model/lock.model";
 import app from "../../../../app.json";
 
 @Component({
    selector: 'settings-screen',
    imports: [
-      AppBar, View, ScrollView, Text, Pressable, NgIcon,
+      AppBar, View, ScrollView, Text, Pressable, Switch, NgIcon,
       UiHost, UiPicker, UiSingleChoiceSegmentedButtonRow, UiSegmentedButton, UiSlot, UiText,
       UiAlertDialog, UiTextButton, TabSafeAreaView,
    ],
@@ -144,6 +146,37 @@ import app from "../../../../app.json";
             </text>
             <view class="overflow-hidden rounded-xl bg-white shadow-lg shadow-slate-900/5
                          dark:border-hairline dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none">
+               <view class="min-h-14 flex-row items-center gap-3 px-4 py-2">
+                  <view class="size-8 items-center justify-center rounded-md bg-control dark:bg-neutral-800">
+                     <ng-icon name="lucideLock" [size]="18" class="text-black dark:text-neutral-50" />
+                  </view>
+                  <text class="flex-1 text-base text-black dark:text-neutral-50">Bloquear al abrir</text>
+                  <switch
+                     accessibilityLabel="Bloquear al abrir"
+                     accessibilityHint="Pide tu huella, tu rostro o el código del teléfono para abrir la app"
+                     [checked]="lock.atOpen()"
+                     (checkedChange)="setLockAtOpen($event)"
+                  />
+               </view>
+               <view class="ml-15 h-hairline bg-neutral-200 dark:bg-neutral-800"></view>
+               <view class="min-h-14 flex-row items-center gap-3 px-4 py-2">
+                  <view class="size-8 items-center justify-center rounded-md bg-control dark:bg-neutral-800">
+                     <ng-icon name="lucideShieldCheck" [size]="18" class="text-black dark:text-neutral-50" />
+                  </view>
+                  <text class="flex-1 text-base text-black dark:text-neutral-50">Proteger compartir y borrar</text>
+                  <switch
+                     accessibilityLabel="Proteger compartir y borrar"
+                     accessibilityHint="Pide tu huella, tu rostro o el código del teléfono antes de mostrar un código QR o de borrar"
+                     [checked]="lock.forActions()"
+                     (checkedChange)="setLockForActions($event)"
+                  />
+               </view>
+            </view>
+            <text class="px-4 pb-4 text-sm text-ink-muted dark:text-neutral-300">
+               Con tu huella, tu rostro o el código del teléfono. Al abrir, se pide de nuevo tras un minuto fuera de la app. La ficha y los códigos QR no salen en capturas de pantalla.
+            </text>
+            <view class="overflow-hidden rounded-xl bg-white shadow-lg shadow-slate-900/5
+                         dark:border-hairline dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none">
                <!-- Fila destructiva -->
                <pressable accessibilityRole="button"
                   accessibilityHint="Pide confirmación y borra para siempre las personas y tus tipos de sangre propios"
@@ -156,8 +189,8 @@ import app from "../../../../app.json";
                   <text class="flex-1 text-base text-brand dark:text-brand-light">Borrar todos los datos</text>
                </pressable>
             </view>
-            <!-- The group's footer: the privacy promise. Not "only on this phone": the system's
-                 own backup may include the app's data. -->
+            <!-- The group's footer: the privacy promise. Not "only on this phone": Android's backup
+                 is turned off in app.json, but an iPhone's backup may include the app's data. -->
             <text class="px-4 text-sm text-ink-muted dark:text-neutral-300">
                Tus datos se guardan en este teléfono. La app no tiene cuentas ni servidor: solo salen cuando tú muestras un código QR.
             </text>
@@ -226,6 +259,7 @@ export class SettingsScreen implements OnInit {
    private readonly persons = inject(PersonStore);
    private readonly haptics = inject(Haptics);
    private readonly accessibility = inject(Accessibility);
+   protected readonly lock = inject(LockStore);
    protected readonly deleteMessage = 'Se borrarán todas las personas y tus tipos de sangre propios de este teléfono. No se puede deshacer.';
    protected readonly scheme = inject(ColorScheme);
    protected readonly android = nativePlatform() === 'android';
@@ -277,6 +311,25 @@ export class SettingsScreen implements OnInit {
       this.theme.set(value === 'light' || value === 'dark' ? value : null);
    }
 
+   protected async setLockAtOpen(on: boolean): Promise<void> {
+      this.lockChanged(await this.lock.setAtOpen(on), on ? 'Bloqueo al abrir activado' : 'Bloqueo al abrir desactivado');
+   }
+
+   protected async setLockForActions(on: boolean): Promise<void> {
+      this.lockChanged(await this.lock.setForActions(on), on ? 'Protección activada' : 'Protección desactivada');
+   }
+
+   /** A cancelled prompt needs no word: the switch going back to where it was says it. */
+   private lockChanged(change: LockChange, done: string): void {
+      if (change === 'changed') {
+         this.haptics.notify('success');
+         this.accessibility.announce(done);
+      } else if (change === 'no-screen-lock') {
+         this.haptics.notify('error');
+         void this.dialogs.tell(NO_SCREEN_LOCK_TITLE, NO_SCREEN_LOCK_MESSAGE);
+      }
+   }
+
    /** Whether Android's Material 3 confirmation is open. */
    protected readonly confirmingDelete = signal(false);
    /** The confirming button in the brand's crimson; brand-light where the dialog is dark. */
@@ -301,6 +354,7 @@ export class SettingsScreen implements OnInit {
 
    protected async deleteAll(): Promise<void> {
       this.confirmingDelete.set(false);
+      if (!await this.lock.confirm('Confirma que eres tú para borrar todos los datos')) return;
       try {
          // People first: a custom type goes only once no one has it.
          await this.persons.removeAll();

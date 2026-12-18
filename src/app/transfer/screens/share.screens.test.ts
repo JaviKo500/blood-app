@@ -6,6 +6,7 @@ import { render, screen, userEvent, type FakeFabricNode } from '@ng-native/testi
 import { expect, test, vi } from 'vitest';
 import { appConfig } from '../../app.config.ts';
 import { javiko, maria, pablo, seedPersons, useMemoryDatabase } from '../../testing/database.ts';
+import { fakePhone } from '../../testing/lock.ts';
 import { decodePage } from '../data/transfer.codec.ts';
 import { TransferSession } from '../data/transfer.session.ts';
 import { ShareQrScreen } from './share-qr.screen.ts';
@@ -135,4 +136,24 @@ test('keeps the screen on and bright while a code is shown, and lets go when it 
 
   await vi.waitFor(() => expect(awake.deactivate).toHaveBeenCalledWith('share-qr'));
   await vi.waitFor(() => expect(light.restore).toHaveBeenCalled());
+});
+
+test('shows the codes only to who confirms it is them, once the protection is on', async () => {
+  await seedPersons([pablo, javiko]);
+  const phone = fakePhone({ 'lock.actions': true }, { success: false, error: 'user_cancel' });
+  const { navigation, session, providers } = setup();
+  await render(ShareSelectScreen, { providers: [...providers, ...phone.providers] });
+  await vi.waitFor(() => expect(phone.storage.ready()).toBe(true));
+  const user = userEvent.setup();
+
+  await user.press(await screen.findByRole('button', { name: 'Mostrar código QR' }));
+  await vi.waitFor(() => expect(phone.authenticate).toHaveBeenCalledWith(expect.objectContaining({ promptMessage: 'Confirma que eres tú para compartir' })));
+
+  expect(navigation.push).not.toHaveBeenCalled();
+  expect(session.sharing()).toHaveLength(0);
+
+  phone.answer = { success: true };
+  await user.press(screen.getByRole('button', { name: 'Mostrar código QR' }));
+
+  await vi.waitFor(() => expect(navigation.push).toHaveBeenCalledWith(['/settings/share/qr']));
 });

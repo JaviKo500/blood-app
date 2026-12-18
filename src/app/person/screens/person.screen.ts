@@ -10,6 +10,7 @@ import { AppBar, AppBarRight } from "../../shared/appbar.shared";
 import { ConfirmDialog } from "../../shared/confirm-dialog.shared";
 import { bloodTypeGlyph, spokenBloodType } from "../components/person-list";
 import { PersonStore } from '../data/person.store';
+import { LockStore } from '../../lock/data/lock.store';
 
 @Component({
    selector: 'person-screen',
@@ -186,6 +187,7 @@ export class PersonScreen implements OnInit{
    private readonly accessibility = inject(Accessibility);
    
    private readonly store = inject(PersonStore);
+   private readonly lock = inject(LockStore);
 
    protected readonly android = nativePlatform() === 'android';
 
@@ -234,7 +236,8 @@ export class PersonScreen implements OnInit{
       this.links.open(url);
    }
 
-   protected share(): void {
+   protected async share(): Promise<void> {
+      if (!await this.lock.confirm('Confirma que eres tú para compartir')) return;
       void this.navigation.push(['/home/person', this.person()?.id.toString(), 'share']);
    }
 
@@ -264,6 +267,7 @@ export class PersonScreen implements OnInit{
 
    protected async delete(): Promise<void> {
       this.confirmingDelete.set(false);
+      if (!await this.lock.confirm('Confirma que eres tú para borrar')) return;
       try {
          await this.store.remove(this.id()!)
       } catch (error) {

@@ -8,6 +8,7 @@ import { expect, test, vi } from 'vitest';
 import { groupDni, PersonScreen } from './person.screen.ts';
 import { appConfig } from '../../app.config.ts';
 import { pablo, seedPersons, useMemoryDatabase } from '../../testing/database.ts';
+import { fakePhone } from '../../testing/lock.ts';
 import { PersonStore } from '../data/person.store.ts';
 
 useMemoryDatabase();
@@ -113,4 +114,26 @@ test('keeps the blood type and the cédula on one line each, shrinking before th
 
   expect(screen.getByText('AB\u2212').props).toMatchObject({ numberOfLines: 1, adjustsFontSizeToFit: true });
   expect(screen.getByText('010 556 6038').props).toMatchObject({ numberOfLines: 1, adjustsFontSizeToFit: true });
+});
+
+test('shows no code and deletes nobody until the owner confirms it is them', async () => {
+  const phone = fakePhone({ 'lock.actions': true }, { success: false, error: 'user_cancel' });
+  const { navigation, providers } = setup(true);
+  await open([...providers, ...phone.providers]);
+  await vi.waitFor(() => expect(phone.storage.ready()).toBe(true));
+  const user = userEvent.setup();
+
+  await user.press(screen.getByRole('button', { name: 'Compartir persona' }));
+  await vi.waitFor(() => expect(phone.authenticate).toHaveBeenCalledTimes(1));
+  await user.press(screen.getByRole('button', { name: 'Borrar persona' }));
+  await vi.waitFor(() => expect(phone.authenticate).toHaveBeenCalledTimes(2));
+
+  expect(navigation.push).not.toHaveBeenCalled();
+  expect(navigation.back).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Borrar persona' })).toBeTruthy();
+
+  phone.answer = { success: true };
+  await user.press(screen.getByRole('button', { name: 'Compartir persona' }));
+
+  await vi.waitFor(() => expect(navigation.push).toHaveBeenCalledWith(['/home/person', 'p1', 'share']));
 });

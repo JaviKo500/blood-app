@@ -7,6 +7,7 @@ import { NativeNavigation } from "@ng-native/router";
 import { AppBar, AppBarRight } from "../../shared/appbar.shared";
 import { CheckMark } from "../../shared/check-mark.shared";
 import { bloodTypeGlyph, spokenPerson } from "../../person/components/person-list";
+import { LockStore } from "../../lock/data/lock.store";
 import { PersonStore } from "../../person/data/person.store";
 import { encodePages } from "../data/transfer.codec";
 import { TransferSession } from "../data/transfer.session";
@@ -99,6 +100,7 @@ export class ShareSelectScreen implements OnInit {
    private readonly session = inject(TransferSession);
    private readonly navigation = inject(NativeNavigation);
    private readonly accessibility = inject(Accessibility);
+   private readonly lock = inject(LockStore);
    protected readonly android = nativePlatform() === 'android';
 
    /** The ids left out. Everyone starts marked, and so does a person the list gains later. */
@@ -147,13 +149,14 @@ export class ShareSelectScreen implements OnInit {
       this.unchecked.set(this.allChecked() ? new Set(this.store.persons().map(person => person.id)) : new Set());
    }
 
-   protected show(): void {
+   protected async show(): Promise<void> {
       const chosen = this.chosen();
       if (!chosen.length) {
          this.pressedEmpty.set(true);
          this.accessibility.announce('Elige al menos una persona');
          return;
       }
+      if (!await this.lock.confirm('Confirma que eres tú para compartir')) return;
       this.session.sharing.set(chosen.map(person => person.id));
       void this.navigation.push(['/settings/share/qr']);
    }

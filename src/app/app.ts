@@ -1,8 +1,10 @@
 import { Component, inject } from '@angular/core';
-import { SafeAreaProvider, } from '@ng-native/components';
+import { SafeAreaProvider, View } from '@ng-native/components';
 import { StatusBar } from '@ng-native/device';
 import { nativePlatform } from '@ng-native/fabric';
 import { NativeStackOutlet } from '@ng-native/router';
+import { LockCover } from './lock/components/lock-cover';
+import { LockStore } from './lock/data/lock.store';
 import { ThemePreference } from './shared/theme.shared';
 
 /**
@@ -10,11 +12,17 @@ import { ThemePreference } from './shared/theme.shared';
  * read as an unknown Angular component and commits as a plain view with nothing in it.
  */
 @Component({
-  imports: [ SafeAreaProvider, NativeStackOutlet],
+  imports: [ SafeAreaProvider, NativeStackOutlet, View, LockCover],
   selector: 'app-root',
   template: `
     <safe-area-provider class="bg-neutral-100 dark:bg-neutral-950">
-      <native-stack-outlet />
+      <!-- Under the cover the screens stay mounted, and out of a screen reader's reach. -->
+      <view class="flex-1" [aria-hidden]="lock.locked()">
+        <native-stack-outlet />
+      </view>
+      @if (lock.locked()) {
+        <lock-cover />
+      }
     </safe-area-provider>
   `,
   host: { '[class]': 'platformClass', '[style]': 'fill' },
@@ -22,6 +30,7 @@ import { ThemePreference } from './shared/theme.shared';
 export class App {
   protected readonly platformClass = `platform-${nativePlatform()}`;
   protected readonly fill = { flex: 1 };
+  protected readonly lock = inject(LockStore);
 
   constructor() {
     // Restores the saved theme at startup, before the settings tab is ever opened.

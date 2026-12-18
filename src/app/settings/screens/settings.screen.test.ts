@@ -10,6 +10,7 @@ import { appConfig } from '../../app.config.ts';
 import { SqliteBloodTypeRepository } from '../../blood-type/data/sqlite-blood-type.repository.ts';
 import { SqlitePersonRepository } from '../../person/data/sqlite-person.repository.ts';
 import { javiko, pablo, seedPersons, useMemoryDatabase } from '../../testing/database.ts';
+import { fakePhone } from '../../testing/lock.ts';
 
 // The screen counts the custom blood types, so it reads the database: a fresh in-memory one.
 useMemoryDatabase();
@@ -173,4 +174,50 @@ test('opens the code that shares the app from its row', async () => {
   await userEvent.setup().press(screen.getByRole('button', { name: 'Compartir la app' }));
 
   expect(navigation.push).toHaveBeenCalledWith(['/settings/app']);
+});
+
+/** The screen on a phone with a fingerprint, once the saved privacy choices are read. */
+async function withPhone(phone: ReturnType<typeof fakePhone>, agrees = false) {
+  const base = setup({}, agrees);
+  const result = await render(SettingsScreen, { providers: [...base.providers, ...phone.providers] });
+  await vi.waitFor(() => expect(phone.storage.ready()).toBe(true));
+  await result.fixture.detectChanges();
+  return { ...base, ...result };
+}
+
+test('turns the lock on once the owner passes the prompt', async () => {
+  const phone = fakePhone();
+  const { fabric, fixture } = await withPhone(phone);
+
+  fabric.emit(screen.getByRole('switch', { name: 'Bloquear al abrir' }), 'topChange', { value: true });
+  await vi.waitFor(async () => {
+    await fixture.detectChanges();
+    expect(screen.getByRole('switch', { name: 'Bloquear al abrir' }).props['accessibilityState']).toMatchObject({ checked: true });
+  });
+  await phone.storage.flush();
+
+  expect(phone.authenticate).toHaveBeenCalledWith(expect.objectContaining({ promptMessage: 'Activa el bloqueo de Tipo+' }));
+  expect(phone.disk.get('lock.open')).toBe('true');
+});
+
+test('leaves the protection off and says why on a phone without a screen lock', async () => {
+  const phone = fakePhone({}, { success: false, error: 'not_enrolled' });
+  const { fabric, tell } = await withPhone(phone);
+
+  fabric.emit(screen.getByRole('switch', { name: 'Proteger compartir y borrar' }), 'topChange', { value: true });
+
+  await vi.waitFor(() => expect(tell).toHaveBeenCalledWith('El teléfono no tiene bloqueo', expect.stringContaining('Configura')));
+  expect(phone.disk.has('lock.actions')).toBe(false);
+});
+
+test('deletes nothing when the owner does not confirm it is them', async () => {
+  await seedPersons([pablo, javiko]);
+  const phone = fakePhone({ 'lock.actions': true }, { success: false, error: 'user_cancel' });
+  const { confirm } = await withPhone(phone, true);
+
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Borrar todos los datos' }));
+  await vi.waitFor(() => expect(phone.authenticate).toHaveBeenCalledWith(expect.objectContaining({ promptMessage: 'Confirma que eres tú para borrar todos los datos' })));
+
+  expect(confirm).toHaveBeenCalled();
+  expect(await injectService(SqlitePersonRepository, { providers: [SqlitePersonRepository] }).list()).toHaveLength(2);
 });
