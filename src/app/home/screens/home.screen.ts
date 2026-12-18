@@ -105,8 +105,8 @@ import { PersonStore } from "../../person/data/person.store";
                accessibilityRole="button"
                accessibilityLabel="Agregar persona"
                (press)="add()"
-               class="mb-4 size-14 items-center justify-center rounded-2xl bg-brand shadow-lg shadow-slate-900/20
-                      transition-colors hover:bg-brand-pressed dark:shadow-none"
+               [style]="fabElevation"
+               class="mb-4 size-14 items-center justify-center rounded-2xl bg-brand transition-colors hover:bg-brand-pressed"
             >
                <ng-icon name="lucidePlus" class="text-white" size="24"/>
             </pressable>
@@ -150,6 +150,12 @@ export class HomeScreen implements OnInit{
    protected readonly list = 'grow px-6 pt-3 pb-8 w-full max-w-2xl self-center';
    /** Room under the last row for the floating button, so it never covers a blood type. */
    protected readonly listWithFab = 'grow px-6 pt-3 pb-24 w-full max-w-2xl self-center';
+
+   /**
+    * Material's own shadow for a resting FAB. A CSS box-shadow is drawn by Android as a grey box
+    * under the button's bounds rather than a soft halo around its rounded corners.
+    */
+   protected readonly fabElevation = { elevation: 6 };
 
    /** What is typed in the bar's search field. */
    protected readonly query = signal('');

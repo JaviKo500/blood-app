@@ -1,4 +1,4 @@
-import { NewPersonModel, PersonModel } from "../model/person.model";
+import { NewPersonModel, PersonModel, tidyName } from "../model/person.model";
 
 export interface PersonRow{
    id: string;
@@ -17,8 +17,9 @@ export class PersonMapper {
       return {
          id: person.id,
          bloodTypeCode: person.blood_type_code,
-         name: person.name,
-         lastName: person.last_name,
+         // Tidied on the way out too: rows saved before the form tidied them keep their spaces.
+         name: tidyName(person.name),
+         lastName: tidyName(person.last_name),
          dni: person.dni,
          createdAt: person.created_at,
          email: person.email ?? undefined,

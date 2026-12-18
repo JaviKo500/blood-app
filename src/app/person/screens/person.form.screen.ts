@@ -10,7 +10,7 @@ import { AppBar } from "../../shared/appbar.shared";
 import { ConfirmDialog } from "../../shared/confirm-dialog.shared";
 import { bloodTypeGlyph, spokenBloodType } from "../components/person-list";
 import { PersonField } from "../components/person-field";
-import { cedulaProblem, NewPersonModel } from "../model/person.model";
+import { cedulaProblem, NewPersonModel, tidyName } from "../model/person.model";
 import { PersonStore } from "../data/person.store";
 import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
 
@@ -51,7 +51,7 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
                         [placeholderTextColor]="placeholderColor()"
                         [selectionColor]="caretColor()"
                         [hitSlop]="fieldSlop"
-                        class="py-1 text-base text-black dark:text-neutral-50"
+                        class="px-0 py-1 text-base text-black dark:text-neutral-50"
                      />
                   </person-field>
                   <person-field icon="lucideUser" label="Apellidos" [focused]="focused() === 'lastName'" [error]="errorOf(person.lastName)">
@@ -70,7 +70,7 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
                         [placeholderTextColor]="placeholderColor()"
                         [selectionColor]="caretColor()"
                         [hitSlop]="fieldSlop"
-                        class="py-1 text-base text-black dark:text-neutral-50"
+                        class="px-0 py-1 text-base text-black dark:text-neutral-50"
                      />
                   </person-field>
                   <person-field icon="lucideIdCard" label="Cédula" [focused]="focused() === 'dni'" [error]="errorOf(person.dni)">
@@ -87,7 +87,7 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
                         [placeholderTextColor]="placeholderColor()"
                         [selectionColor]="caretColor()"
                         [hitSlop]="fieldSlop"
-                        class="py-1 text-base tabular-nums text-black dark:text-neutral-50"
+                        class="px-0 py-1 text-base tabular-nums text-black dark:text-neutral-50"
                      />
                   </person-field>
                </view>
@@ -106,7 +106,7 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
                            @for (type of row; track $index) {
                               @if (type === null) {
                                  <!-- Keeps the cells of a short last row as wide as the others. -->
-                                 <view class="flex-1" />
+                                 <view class="min-w-0 flex-1 basis-0 border-2 border-transparent" />
                               } @else {
                               <pressable
                                  accessibilityRole="radio"
@@ -116,14 +116,15 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
                                  [class]="data().bloodTypeCode === type
                                     ? 'border-red-700 bg-red-100 dark:border-red-300 dark:bg-red-900/40'
                                     : 'border-transparent bg-control hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700'"
-                                 class="min-h-14 flex-1 items-center justify-center rounded-xl border-2 transition-colors"
+                                 class="min-h-14 min-w-0 flex-1 basis-0 items-center justify-center rounded-xl border-2 transition-colors"
                               >
-                                 <!-- One line, shrinking to fit: a custom type can be longer than "AB−". -->
+                                 <!-- One line: a type of the user's own, longer than "AB−", is set smaller.
+                                      Sized here and not by adjustsFontSizeToFit, which Android answers by
+                                      breaking "BOMBAY" in two. -->
                                  <text
                                     [numberOfLines]="1"
-                                    adjustsFontSizeToFit
-                                    [class]="data().bloodTypeCode === type ? 'text-red-700 dark:text-red-300' : 'text-black dark:text-neutral-50'"
-                                    class="px-1 text-xl font-semibold"
+                                    [class]="(data().bloodTypeCode === type ? 'text-red-700 dark:text-red-300' : 'text-black dark:text-neutral-50') + ' ' + cellSize(type)"
+                                    class="self-stretch px-1 text-center font-semibold"
                                  >{{ glyph(type) }}</text>
                                  @if (data().bloodTypeCode === type) {
                                     <view class="absolute top-1 right-1">
@@ -179,7 +180,7 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
                         [placeholderTextColor]="placeholderColor()"
                         [selectionColor]="caretColor()"
                         [hitSlop]="fieldSlop"
-                        class="py-1 text-base tabular-nums text-black dark:text-neutral-50"
+                        class="px-0 py-1 text-base tabular-nums text-black dark:text-neutral-50"
                      />
                   </person-field>
                   <person-field icon="lucideMail" label="Correo" [focused]="focused() === 'email'" [error]="errorOf(person.email)">
@@ -198,7 +199,7 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
                         [placeholderTextColor]="placeholderColor()"
                         [selectionColor]="caretColor()"
                         [hitSlop]="fieldSlop"
-                        class="py-1 text-base text-black dark:text-neutral-50"
+                        class="px-0 py-1 text-base text-black dark:text-neutral-50"
                      />
                   </person-field>
                </view>
@@ -333,6 +334,8 @@ export class PersonFormScreen implements OnInit {
    protected readonly caretColor = computed(() => this.scheme.current() === 'dark' ? '#ff5c7a' : '#d70032');
 
    protected readonly glyph = bloodTypeGlyph;
+   /** The size a code fits a cell of the grid at: "AB−" at full size, six letters two steps down. */
+   protected readonly cellSize = (type: string) => type.length <= 3 ? 'text-xl' : type.length <= 5 ? 'text-base' : 'text-sm';
    protected readonly spoken = (type: string) => `Tipo de sangre ${spokenBloodType(type)}`;
 
    async ngOnInit(): Promise<void> {
@@ -372,8 +375,14 @@ export class PersonFormScreen implements OnInit {
       this.failed.set(false);
       await submit(this.person, {
          action: async () => {
-            const { phone, email, ...rest } = this.data();
-            const input = {...rest, phone: phone || undefined, email: email || undefined};
+            const { phone, email, name, lastName, ...rest } = this.data();
+            const input = {
+               ...rest,
+               name: tidyName(name),
+               lastName: tidyName(lastName),
+               phone: phone.trim() || undefined,
+               email: email.trim() || undefined,
+            };
             try {
                if ( this.editing() ) {
                   await this.store.update( this.id()!, input )

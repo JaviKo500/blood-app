@@ -49,7 +49,7 @@ import { PersonField } from "../../person/components/person-field";
                         [placeholderTextColor]="placeholderColor()"
                         [selectionColor]="caretColor()"
                         [hitSlop]="fieldSlop"
-                        class="py-1 text-base text-black dark:text-neutral-50"
+                        class="px-0 py-1 text-base text-black dark:text-neutral-50"
                      />
                   </person-field>
                   <pressable

@@ -31,6 +31,9 @@ export const cedulaProblem = (dni: string): string => {
 
 const WRONG_CEDULA = 'Revisa la cédula: algún dígito no coincide';
 
+/** A name as it is kept and shown: no spaces around it and single spaces inside. */
+export const tidyName = (name: string) => name.trim().replace(/\s+/g, ' ');
+
 /** Lower case and without accents, so "maria" finds "María". */
 const fold = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 

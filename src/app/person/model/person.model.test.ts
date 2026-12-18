@@ -38,3 +38,9 @@ test('finds a person by part of the cédula, typed with or without spaces', () =
 test('an empty search matches everyone', () => {
   expect(matchesPerson(maria, '  ')).toBe(true);
 });
+
+test('keeps a name without spaces around it or doubled inside', async () => {
+  const { tidyName } = await import('./person.model.ts');
+  expect(tidyName('  Pablo Mesías  ')).toBe('Pablo Mesías');
+  expect(tidyName('Pablo   Mesías')).toBe('Pablo Mesías');
+});

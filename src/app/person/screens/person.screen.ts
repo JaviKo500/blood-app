@@ -33,8 +33,8 @@ import { PersonStore } from '../data/person.store';
                   class="items-center justify-center rounded-xl py-6 bg-red-100 dark:bg-red-900/40"
                >
                   <!-- One line, shrinking to fit: a type of the user's own can be six letters long. -->
-                  <text [numberOfLines]="1" adjustsFontSizeToFit
-                     class="px-4 text-6xl font-semibold text-red-700 dark:text-red-300">{{ bloodType() }}</text>
+                  <text [numberOfLines]="1" [adjustsFontSizeToFit]="!android" [class]="bloodSize()"
+                     class="self-stretch px-4 text-center font-semibold text-red-700 dark:text-red-300">{{ bloodType() }}</text>
                </view>
 
                <text accessibilityRole="header" class="text-xl font-semibold text-black dark:text-neutral-50">
@@ -53,7 +53,7 @@ import { PersonStore } from '../data/person.store';
                   <view [class]="stacked() ? 'gap-1' : 'flex-1 gap-1'">
                      <text class="text-sm text-ink-muted dark:text-neutral-300">Cédula</text>
                      <!-- Never cut and never split mid-group: it shrinks before it wraps. -->
-                     <text [numberOfLines]="1" adjustsFontSizeToFit
+                     <text [numberOfLines]="1" [adjustsFontSizeToFit]="!android"
                         class="text-3xl font-medium tabular-nums text-black dark:text-neutral-50">{{ groupedDni() }}</text>
                   </view>
                   <view class="min-h-11 flex-row items-center gap-1">
@@ -201,6 +201,16 @@ export class PersonScreen implements OnInit{
    ngOnInit(): void {
       if (!this.person()) void this.store.load();
    }
+
+   /**
+    * "AB−" at the block's full size; a type of the user's own, up to six letters, a step or two
+    * down. iOS also shrinks to fit; Android breaks the word in two when asked to, so there the
+    * size alone keeps it on its line.
+    */
+   protected readonly bloodSize = computed(() => {
+      const length = this.bloodType().length;
+      return length <= 3 ? 'text-6xl' : length <= 4 ? 'text-5xl' : 'text-4xl';
+   });
 
    protected readonly bloodType = computed(() => bloodTypeGlyph(this.person()?.bloodTypeCode ?? ''));
    protected readonly spokenBlood = computed(() => spokenBloodType(this.person()?.bloodTypeCode ?? ''));

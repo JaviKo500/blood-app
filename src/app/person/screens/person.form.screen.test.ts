@@ -208,3 +208,29 @@ test('stays on the form when discarding is refused', async () => {
   expect(navigation.back).not.toHaveBeenCalled();
   expect(screen.getByDisplayValue('Ana')).toBeTruthy();
 });
+
+test('saves the names without stray spaces', async () => {
+  const { navigation, providers } = setup();
+  await render(PersonFormScreen, { providers });
+  const user = userEvent.setup();
+
+  await user.type(screen.getByLabelText('Nombres'), 'Pablo Mesías ');
+  await user.type(screen.getByLabelText('Apellidos'), ' Gutierrez  Urgiles');
+  await user.type(screen.getByLabelText('Cédula'), '0105566038');
+  await user.press(await screen.findByRole('radio', { name: 'Tipo de sangre O negativo' }));
+  await user.press(screen.getByRole('button', { name: 'Guardar' }));
+
+  await vi.waitFor(() => expect(navigation.back).toHaveBeenCalled());
+  expect(await persons().list()).toMatchObject([{ name: 'Pablo Mesías', lastName: 'Gutierrez Urgiles' }]);
+});
+
+test('keeps a longer blood type on one line of its cell without asking Android to shrink it', async () => {
+  await injectService(SqliteBloodTypeRepository, { providers: [SqliteBloodTypeRepository] }).create('BOMBAY');
+  const { providers } = setup();
+  await render(PersonFormScreen, { providers });
+  await screen.findByRole('radio', { name: 'Tipo de sangre BOMBAY' });
+
+  const long = screen.getByText('BOMBAY');
+  expect(long.props['numberOfLines']).toBe(1);
+  expect(long.props['adjustsFontSizeToFit']).toBeUndefined();
+});
