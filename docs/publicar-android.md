@@ -132,6 +132,10 @@ El enlace a la última versión es `https://github.com/<usuario>/blood-app/relea
 repositorio es privado, solo podrá descargar quien tenga acceso a él; en ese caso usa un
 repositorio público que contenga únicamente los releases, o un enlace directo.
 
+Ese mismo enlace es el que la app muestra como código QR y envía desde *Ajustes → Compartir la app*
+(`DOWNLOAD_URL` en `src/app/shared/download.shared.ts`). Si el repositorio cambia de nombre o los
+APK pasan a colgarse en otro sitio, hay que cambiarlo ahí y publicar una versión nueva.
+
 ### Enlace directo
 
 Para pocas personas basta con enviar el archivo por Google Drive, WhatsApp o Telegram. Guarda de

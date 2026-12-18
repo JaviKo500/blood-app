@@ -23,7 +23,8 @@ Dos pestañas, cada una con su pila nativa (`src/app/app.routes.ts`):
 | `/home/person/:id/share` | `ShareQrScreen` | QR de una sola persona |
 | `/home/scan`, `/settings/scan` | `ScanScreen` | Cámara que lee los códigos de otro teléfono |
 | `/home/scan/review`, `/settings/scan/review` | `ReviewScreen` | Revisa lo leído antes de guardar |
-| `/settings` | `SettingsScreen` | Tema, tipos de sangre, copiar a otro teléfono, borrar todo |
+| `/settings` | `SettingsScreen` | Tema, tipos de sangre, copiar a otro teléfono, compartir la app, borrar todo |
+| `/settings/app` | `ShareAppScreen` | QR y enlace para descargar la app (`DOWNLOAD_URL`) |
 | `/settings/share` | `ShareSelectScreen` | Elegir a quién compartir |
 | `/settings/share/qr` | `ShareQrScreen` | Los QR numerados de las personas elegidas |
 
