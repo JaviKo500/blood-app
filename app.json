@@ -22,7 +22,8 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.bloodapp"
+      "package": "com.javiko.tipomas",
+      "versionCode": 1
     },
     "scheme": "bloodapp",
     "extra": {
@@ -32,6 +33,7 @@
     },
     "plugins": [
       "@ng-native/metro",
+      "./plugins/with-release-signing",
       "expo-status-bar",
       "expo-sqlite",
       [

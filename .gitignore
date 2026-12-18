@@ -35,6 +35,9 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
+# release keystore and its passwords: never in git, see docs/publicar-android.md
+/signing
+
 # generated native folders
 /ios
 /android

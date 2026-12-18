@@ -38,7 +38,7 @@ A private family record, not a donor network or a medical system: it lives on th
 
 ## Brand Commitments
 
-- Name: Tipo+ (the display name in `app.json`). The slug `blood-app` and the package `com.anonymous.bloodapp` are still the template's, and `DESIGN.md` still says "Blood App".
+- Name: Tipo+ (the display name in `app.json`). The Android package is `com.javiko.tipomas`. The slug `blood-app` and the iOS bundle identifier `com.anonymous.bloodapp` are still the template's, and `DESIGN.md` still says "Blood App".
 - Voice: plain Spanish, short labels ("Apariencia", "Datos y privacidad", "Borrar todos los datos").
 - Brand color: crimson `#D70032`, used by the app icon, the splash screen and the `brand` token in `src/styles.css`. `DESIGN.md` records the visual system in use. `docs/design-system-tailwind.md` describes an earlier proposal derived from a third-party reference image; treat it as a draft, not a commitment.
 

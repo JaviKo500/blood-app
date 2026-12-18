@@ -49,11 +49,18 @@ src/
     blood-type/            model/ data/
     transfer/              model/ data/ components/ screens/   (copia por QR)
 assets/                    icono y splash en PNG; assets/svg/ son sus fuentes
+plugins/                   config plugins de Expo propios (firma del release de Android)
+scripts/build-apk.js       npm run apk: el APK firmado, en dist/
 docs/design-system-tailwind.md   borrador de sistema visual, no es un compromiso
+docs/publicar-android.md   cómo generar y repartir el APK
 ```
 
 `ios/` y `android/` no están en git: los genera `expo run:*` (prebuild). La configuración nativa
 va en `app.json` (plugins, permisos, icono, splash), no en esas carpetas.
+
+La app no está en las tiendas: se reparte como APK (`npm run apk`, ver `docs/publicar-android.md`).
+El keystore está en `signing/`, fuera de git. El paquete `com.javiko.tipomas` no se cambia y
+`android.versionCode` sube en cada APK repartido; si no, la actualización no se instala encima.
 
 ### Una carpeta por funcionalidad
 
