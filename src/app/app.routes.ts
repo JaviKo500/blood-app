@@ -38,7 +38,11 @@ export const routes: Routes = [
                {
                   path:'',
                   loadComponent: () => import('./settings/screens/settings.screen').then( m => m.SettingsScreen ),
-               }
+               },
+               {
+                  path: 'blood-types',
+                  loadComponent: () => import('./settings/screens/blood-types.screen').then( m => m.BloodTypesScreen ),
+               },
             ]
          }
       ],

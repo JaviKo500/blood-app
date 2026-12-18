@@ -1,10 +1,23 @@
 import { Dialogs } from '@ng-native/device';
 import { Storage } from '@ng-native/expo/async-storage';
+import { openDatabasesWith } from '@ng-native/expo/database';
 import { Store } from '@ng-native/expo/store';
-import { render, screen, userEvent, type FakeFabricNode } from '@ng-native/testing';
-import { expect, test, vi } from 'vitest';
+import { NativeNavigation } from '@ng-native/router';
+import { injectService, memoryDatabase, render, screen, userEvent, type FakeFabricNode } from '@ng-native/testing';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { SettingsScreen } from './settings.screen.ts';
 import { appConfig } from '../../app.config.ts';
+import { SqliteBloodTypeRepository } from '../../blood-type/data/sqlite-blood-type.repository.ts';
+import { bloodDatabase } from '../../core/data/app.database.ts';
+
+let restore: () => void;
+
+// The screen counts the custom blood types, so it reads the database: a fresh in-memory one.
+beforeEach(() => (restore = openDatabasesWith(() => memoryDatabase())));
+afterEach(async () => {
+  await bloodDatabase.close();
+  restore();
+});
 
 function setup(stored: Record<string, string> = {}, agrees = false) {
   const disk = new Map(Object.entries(stored));
@@ -14,12 +27,14 @@ function setup(stored: Record<string, string> = {}, agrees = false) {
     remove: async (key) => void disk.delete(key),
   });
   const confirm = vi.fn(async () => agrees);
+  const navigation = { push: vi.fn(async () => true), back: vi.fn() };
   const providers = [
     ...appConfig.providers,
     { provide: Storage, useValue: storage },
     { provide: Dialogs, useValue: { confirm } },
+    { provide: NativeNavigation, useValue: navigation },
   ];
-  return { disk, storage, confirm, providers };
+  return { disk, storage, confirm, navigation, providers };
 }
 
 /** The native segmented picker: off a device it commits as a plain view carrying its props. */
@@ -73,4 +88,21 @@ test('asks before deleting everything', async () => {
   await userEvent.setup().press(screen.getByRole('button', { name: 'Borrar todos los datos' }));
 
   expect(confirm).toHaveBeenCalledWith('¿Borrar todos los datos?', expect.objectContaining({ destructive: true }));
+});
+
+test('opens the blood types from its row', async () => {
+  const { navigation, providers } = setup();
+  await render(SettingsScreen, { providers });
+
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Tipos de sangre' }));
+
+  expect(navigation.push).toHaveBeenCalledWith(['/settings/blood-types']);
+});
+
+test('counts the custom blood types on the row', async () => {
+  await injectService(SqliteBloodTypeRepository, { providers: [SqliteBloodTypeRepository] }).create('BOMBAY');
+  const { providers } = setup();
+  await render(SettingsScreen, { providers });
+
+  expect(await screen.findByRole('button', { name: 'Tipos de sangre, 1 propio' })).toBeTruthy();
 });

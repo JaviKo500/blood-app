@@ -1,7 +1,7 @@
-import { Component, computed, inject, signal } from "@angular/core";
+import { Component, computed, inject, OnInit, signal } from "@angular/core";
 import { Text, View, Pressable, ScrollView, } from "@ng-native/components";
 import { AppBar } from "../../shared/appbar.shared";
-import { TabSafeAreaView } from "@ng-native/router";
+import { NativeNavigation, TabSafeAreaView } from "@ng-native/router";
 import { ColorScheme, Dialogs } from "@ng-native/device";
 import { nativePlatform } from "@ng-native/fabric";
 import {
@@ -17,6 +17,7 @@ import {
 import { ThemePreference } from "../../shared/theme.shared";
 import { UiAlertDialog, UiTextButton, type UiButtonColors } from "../../shared/alert-dialog.shared";
 import { NgIcon } from "@ng-native/icons";
+import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
 
 @Component({
    selector: 'settings-screen',
@@ -73,6 +74,33 @@ import { NgIcon } from "@ng-native/icons";
                   }
                </ui-host>
             </view>
+         </view>
+         <view class="gap-2">
+            <text accessibilityRole="header"
+               class="px-4 text-xs font-medium uppercase tracking-wide text-ink-muted dark:text-neutral-300">
+               Tipos de sangre
+            </text>
+            <view class="overflow-hidden rounded-xl bg-white shadow-lg shadow-slate-900/5
+                         dark:border-hairline dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none">
+               <pressable accessibilityRole="button"
+                  [accessibilityLabel]="bloodTypesLabel()"
+                  accessibilityHint="Abre la lista para agregar o borrar tipos propios"
+                  (press)="openBloodTypes()"
+                  class="min-h-14 flex-row items-center gap-3 px-4 py-2 transition-colors
+                         hover:bg-neutral-100 dark:hover:bg-neutral-800">
+                  <view class="size-8 items-center justify-center rounded-md bg-control dark:bg-neutral-800">
+                     <ng-icon name="lucideDroplet" [size]="18" class="text-black dark:text-neutral-50" />
+                  </view>
+                  <text class="flex-1 text-base text-black dark:text-neutral-50">Tipos de sangre</text>
+                  @if (customCount(); as count) {
+                     <text class="text-base tabular-nums text-ink-muted dark:text-neutral-300">{{ count }}</text>
+                  }
+                  <ng-icon name="lucideChevronRight" [size]="18" class="text-ink-muted dark:text-neutral-300" />
+               </pressable>
+            </view>
+            <text class="px-4 text-sm text-ink-muted dark:text-neutral-300">
+               Agrega tipos poco comunes además de los ocho estándar.
+            </text>
          </view>
          <view class="gap-2">
             <text accessibilityRole="header"
@@ -136,8 +164,10 @@ import { NgIcon } from "@ng-native/icons";
    host: { style: 'flex: 1' },
 })
 
-export class SettingsScreen{
+export class SettingsScreen implements OnInit {
    private readonly dialogs = inject(Dialogs);
+   private readonly navigation = inject(NativeNavigation);
+   private readonly bloodTypes = inject(BloodTypeStore);
    protected readonly scheme = inject(ColorScheme);
    protected readonly android = nativePlatform() === 'android';
    /** The brand crimson (--color-brand in styles.css): Compose derives the control's palette from it. */
@@ -154,6 +184,21 @@ export class SettingsScreen{
    private readonly theme = inject(ThemePreference).choice;
    // A picker value is a string or a number, so following the system is 'system' here, null there.
    protected readonly picked = computed(() => this.theme() ?? 'system');
+
+   /** How many types the user has added; the row shows it once there is one. */
+   protected readonly customCount = computed(() => this.bloodTypes.custom().length);
+   protected readonly bloodTypesLabel = computed(() => {
+      const count = this.customCount();
+      return count ? `Tipos de sangre, ${count} ${count === 1 ? 'propio' : 'propios'}` : 'Tipos de sangre';
+   });
+
+   ngOnInit(): void {
+      void this.bloodTypes.load();
+   }
+
+   protected openBloodTypes(): void {
+      void this.navigation.push(['/settings/blood-types']);
+   }
 
    protected chooseTheme(value: string | number | null): void {
       this.theme.set(value === 'light' || value === 'dark' ? value : null);
