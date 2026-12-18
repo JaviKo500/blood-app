@@ -23,6 +23,14 @@ export const bloodDatabase = database( 'blood.db',
             );
             CREATE INDEX idx_person_blood_type ON person (blood_type_code);
          `),
+      },
+      {
+         // Types the user adds from Ajustes. The eight seeded above stay at 0: they are the
+         // standard ones, and only a custom type can be deleted.
+         to: 2,
+         up: ( db ) => db.execAsync(`
+            ALTER TABLE blood_type ADD COLUMN is_custom INTEGER NOT NULL DEFAULT 0;
+         `),
       }
    ],
    {
