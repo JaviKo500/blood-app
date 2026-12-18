@@ -20,6 +20,7 @@ import { ThemePreference } from "../../shared/theme.shared";
 import { UiAlertDialog, UiTextButton, type UiButtonColors } from "../../shared/alert-dialog.shared";
 import { NgIcon } from "@ng-native/icons";
 import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
+import app from "../../../../app.json";
 
 @Component({
    selector: 'settings-screen',
@@ -32,7 +33,7 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
       <scroll-view
          contentInsetAdjustmentBehavior="automatic"
          class="flex-1 bg-neutral-100 dark:bg-neutral-950"
-         contentContainerClass="grow gap-8 px-6 pt-4 min-pb-safe-8"
+         contentContainerClass="grow gap-8 px-6 pt-4 min-pb-safe-8 w-full max-w-2xl self-center"
       >
          <view class="gap-2">
             <text accessibilityRole="header"
@@ -77,11 +78,8 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
                </ui-host>
             </view>
          </view>
+         <!-- No header: it would only repeat the one row's label. -->
          <view class="gap-2">
-            <text accessibilityRole="header"
-               class="px-4 text-xs font-medium uppercase tracking-wide text-ink-muted dark:text-neutral-300">
-               Tipos de sangre
-            </text>
             <view class="overflow-hidden rounded-xl bg-white shadow-lg shadow-slate-900/5
                          dark:border-hairline dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none">
                <pressable accessibilityRole="button"
@@ -131,7 +129,7 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
                   <view class="size-8 items-center justify-center rounded-md bg-control dark:bg-neutral-800">
                      <ng-icon name="lucideScanLine" [size]="18" class="text-black dark:text-neutral-50" />
                   </view>
-                  <text class="flex-1 text-base text-black dark:text-neutral-50">Recibir personas</text>
+                  <text class="flex-1 text-base text-black dark:text-neutral-50">Escanear códigos</text>
                   <ng-icon name="lucideChevronRight" [size]="18" class="text-ink-muted dark:text-neutral-300" />
                </pressable>
             </view>
@@ -164,7 +162,7 @@ import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
                Tus datos se guardan en este teléfono. La app no tiene cuentas ni servidor: solo salen cuando tú muestras un código QR.
             </text>
          </view>
-         <text class="text-center text-sm text-ink-muted dark:text-neutral-300">Versión 1.0.0</text>
+         <text class="text-center text-sm text-ink-muted dark:text-neutral-300">Versión {{ version }}</text>
          @if (android) {
             <!-- Android has no automatic inset: this spacer lifts the last row clear of the tab bar. -->
             <tab-safe-area-view [edges]="['bottom']" />
@@ -211,6 +209,8 @@ export class SettingsScreen implements OnInit {
    protected readonly deleteMessage = 'Se borrarán todas las personas y tus tipos de sangre propios de este teléfono. No se puede deshacer.';
    protected readonly scheme = inject(ColorScheme);
    protected readonly android = nativePlatform() === 'android';
+   /** The version people see in the store, from the one place it is written. */
+   protected readonly version = app.expo.version;
    /** The brand crimson (--color-brand in styles.css): Compose derives the control's palette from it. */
    protected readonly brandSeed = '#d70032';
    protected readonly fullWidth: readonly UiModifier[] = [{ $type: 'fillMaxWidth', fraction: 1 }];
@@ -289,6 +289,9 @@ export class SettingsScreen implements OnInit {
       }
       this.haptics.notify('success');
       this.accessibility.announce('Datos borrados');
+      // Android's own small confirmation. iOS has none, and this screen looks the same with the
+      // data gone, so there it is told.
       this.dialogs.notify('Datos borrados');
+      if (!this.android) void this.dialogs.tell('Datos borrados', 'Ya no queda ninguna persona en este teléfono.');
    }
 }

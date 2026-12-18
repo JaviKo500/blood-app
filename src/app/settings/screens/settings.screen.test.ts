@@ -23,15 +23,16 @@ function setup(stored: Record<string, string> = {}, agrees = false) {
   });
   const confirm = vi.fn(async () => agrees);
   const notify = vi.fn();
+  const tell = vi.fn(async () => {});
   const navigation = { push: vi.fn(async () => true), back: vi.fn() };
   const providers = [
     ...appConfig.providers,
     { provide: Storage, useValue: storage },
-    { provide: Dialogs, useValue: { confirm, notify } },
+    { provide: Dialogs, useValue: { confirm, notify, tell } },
     { provide: Haptics.SOURCE, useValue: null },
     { provide: NativeNavigation, useValue: navigation },
   ];
-  return { disk, storage, confirm, notify, navigation, providers };
+  return { disk, storage, confirm, notify, tell, navigation, providers };
 }
 
 /** The native segmented picker: off a device it commits as a plain view carrying its props. */
@@ -135,7 +136,7 @@ test('opens sharing and receiving from their rows', async () => {
   const user = userEvent.setup();
 
   await user.press(screen.getByRole('button', { name: 'Compartir personas' }));
-  await user.press(screen.getByRole('button', { name: 'Recibir personas' }));
+  await user.press(screen.getByRole('button', { name: 'Escanear códigos' }));
 
   expect(navigation.push).toHaveBeenCalledWith(['/settings/share']);
   expect(navigation.push).toHaveBeenCalledWith(['/settings/scan']);
@@ -146,4 +147,21 @@ test('says the data only leaves in a code the user shows', async () => {
   await render(SettingsScreen, { providers });
 
   expect(screen.getByText(/solo salen cuando tú muestras un código QR/)).toBeTruthy();
+});
+
+test('says the data is gone where no toast would', async () => {
+  await seedPersons([pablo]);
+  const { tell, providers } = setup({}, true);
+  await render(SettingsScreen, { providers });
+
+  await userEvent.setup().press(await screen.findByRole('button', { name: 'Borrar todos los datos' }));
+
+  await vi.waitFor(() => expect(tell).toHaveBeenCalledWith('Datos borrados', 'Ya no queda ninguna persona en este teléfono.'));
+});
+
+test('shows the version the app was built with', async () => {
+  const { providers } = setup();
+  await render(SettingsScreen, { providers });
+
+  expect(screen.getByText(/^Versión \d+\.\d+\.\d+$/)).toBeTruthy();
 });

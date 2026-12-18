@@ -26,7 +26,7 @@ import { PersonField } from "../../person/components/person-field";
             contentInsetAdjustmentBehavior="automatic"
             keyboardShouldPersistTaps="handled"
             class="flex-1"
-            contentContainerClass="grow gap-8 px-6 pt-4 min-pb-safe-8"
+            contentContainerClass="grow gap-8 px-6 pt-4 min-pb-safe-8 w-full max-w-2xl self-center"
          >
             <view class="gap-2">
                <text accessibilityRole="header"
@@ -35,7 +35,7 @@ import { PersonField } from "../../person/components/person-field";
                </text>
                <view class="gap-3 rounded-xl bg-white p-4 shadow-lg shadow-slate-900/5
                             dark:border-hairline dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none">
-                  <person-field icon="lucideDroplet" [focused]="focused()" [error]="errorOf(newType.code)">
+                  <person-field icon="lucideDroplet" label="Nuevo tipo" [focused]="focused()" [error]="errorOf(newType.code)">
                      <text-input
                         [formField]="newType.code"
                         accessibilityLabel="Nuevo tipo de sangre"
@@ -48,7 +48,8 @@ import { PersonField } from "../../person/components/person-field";
                         (blur)="focused.set(false)"
                         [placeholderTextColor]="placeholderColor()"
                         [selectionColor]="caretColor()"
-                        class="flex-1 py-3 text-base text-black dark:text-neutral-50"
+                        [hitSlop]="fieldSlop"
+                        class="py-1 text-base text-black dark:text-neutral-50"
                      />
                   </person-field>
                   <pressable
@@ -172,6 +173,8 @@ export class BloodTypesScreen implements OnInit {
    });
 
    protected readonly focused = signal(false);
+   /** Room above and below the input, so a tap on the field's label lands on the input too. */
+   protected readonly fieldSlop = { top: 24, bottom: 8 };
    /** Why the last delete did not happen: the type is still in use. */
    protected readonly notice = signal('');
 
@@ -237,9 +240,14 @@ export class BloodTypesScreen implements OnInit {
          await this.store.remove(code);
          this.accessibility.announce(`Tipo ${code} borrado`);
       } catch (error) {
-         if (!(error instanceof BloodTypeInUseError)) throw error;
-         this.notice.set(`${code}: ${error.message}`);
+         if (error instanceof BloodTypeInUseError) {
+            this.notice.set(`${code}: ${error.message}`);
+         } else {
+            console.error('BloodTypesScreen.remove', error);
+            this.notice.set(`No se pudo borrar ${code}. Inténtalo de nuevo.`);
+         }
          this.haptics.notify('error');
+         this.accessibility.announce(this.notice());
       }
    }
 }

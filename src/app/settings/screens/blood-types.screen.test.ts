@@ -5,6 +5,7 @@ import { Haptics } from '@ng-native/expo/haptics';
 import { injectService, memoryDatabase, render, screen, userEvent } from '@ng-native/testing';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { BloodTypesScreen } from './blood-types.screen.ts';
+import { BloodTypeStore } from '../../blood-type/data/blood-type.store.ts';
 import { appConfig } from '../../app.config.ts';
 import { bloodDatabase } from '../../core/data/app.database.ts';
 import { SqlitePersonRepository } from '../../person/data/sqlite-person.repository.ts';
@@ -126,4 +127,18 @@ test('keeps a type somebody has and says why', async () => {
 
   expect(await screen.findByText('BOMBAY: Lo usa 1 persona. Cámbiale el tipo antes de borrarlo.')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Borrar tipo BOMBAY' })).toBeTruthy();
+});
+
+test('keeps the field labelled and says when a type could not be deleted for another reason', async () => {
+  const { providers } = setup();
+  const { componentRef } = await render(BloodTypesScreen, { providers });
+  await screen.findByLabelText('Tipo de sangre A B negativo');
+  await add('bombay');
+  expect(screen.getByText('Nuevo tipo', { includeHiddenElements: true })).toBeTruthy();
+
+  const store = componentRef.injector.get(BloodTypeStore);
+  vi.spyOn(store, 'remove').mockRejectedValue(new Error('disk'));
+  await userEvent.setup().press(await screen.findByRole('button', { name: 'Borrar tipo BOMBAY' }));
+
+  expect(await screen.findByText('No se pudo borrar BOMBAY. Inténtalo de nuevo.')).toBeTruthy();
 });
