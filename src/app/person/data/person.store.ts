@@ -2,6 +2,7 @@ import { computed, inject, Injectable, signal } from "@angular/core";
 
 import { PersonRepository } from "./person.repository";
 import { NewPersonModel, PersonModel } from "../model/person.model";
+import { ImportPlan } from "../../transfer/model/transfer.model";
 
 @Injectable( { providedIn: 'root' } )
 export class PersonStore {
@@ -51,6 +52,17 @@ export class PersonStore {
    async remove ( id: string ): Promise<void>  {
       await this.repository.remove( id );
       this._persons.update( persons => persons.filter( p => p.id !== id ) );
+   }
+
+   async removeAll(): Promise<void> {
+      await this.repository.removeAll();
+      this._persons.set([]);
+   }
+
+   /** Saves an import and reads the list again: it adds persons and changes others. */
+   async importMany( plan: ImportPlan ): Promise<void> {
+      await this.repository.importMany( plan );
+      this._persons.set( sortByName( await this.repository.list() ) );
    }
 }
 

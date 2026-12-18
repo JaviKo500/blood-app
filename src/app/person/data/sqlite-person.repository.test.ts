@@ -124,3 +124,57 @@ test('rejects a repeated dni', async () => {
 
   await expect(persons.create({ ...ana, name: 'Otra' })).rejects.toThrow(/UNIQUE/);
 });
+
+test('removes everyone', async () => {
+  const persons = repository();
+  await persons.create(ana);
+  await persons.create({ ...ana, name: 'Beto', dni: '0105566038' });
+
+  await persons.removeAll();
+
+  expect(await persons.list()).toEqual([]);
+});
+
+test('imports new persons, updates others and adds the blood types they need', async () => {
+  const persons = repository();
+  const saved = await persons.create(ana);
+
+  await persons.importMany({
+    create: [{ name: 'Beto', lastName: 'Gómez', dni: '0105566038', bloodTypeCode: 'BOMBAY' }],
+    update: [{ id: saved.id, changes: { ...ana, bloodTypeCode: 'O-', phone: undefined } }],
+    bloodTypes: ['BOMBAY'],
+  });
+
+  const [first, second] = await persons.list();
+  expect(first).toMatchObject({ name: 'Ana', bloodTypeCode: 'O-', dni: ana.dni });
+  expect(first.phone).toBeUndefined();
+  expect(first.updatedAt).toBeTruthy();
+  expect(second).toMatchObject({ name: 'Beto', bloodTypeCode: 'BOMBAY' });
+  const db = await bloodDatabase.ready();
+  expect(await db.getFirstAsync('SELECT is_custom FROM blood_type WHERE code = ?', 'BOMBAY')).toEqual({ is_custom: 1 });
+});
+
+test('imports nothing when one person cannot be saved', async () => {
+  const persons = repository();
+  await persons.create(ana);
+
+  await expect(persons.importMany({
+    create: [
+      { name: 'Beto', lastName: 'Gómez', dni: '0105566038', bloodTypeCode: 'BOMBAY' },
+      { name: 'Otra', lastName: 'Ana', dni: ana.dni, bloodTypeCode: 'A+' },
+    ],
+    update: [],
+    bloodTypes: ['BOMBAY'],
+  })).rejects.toThrow(/UNIQUE/);
+
+  expect((await persons.list()).map((person) => person.name)).toEqual(['Ana']);
+  const db = await bloodDatabase.ready();
+  expect(await db.getFirstAsync('SELECT code FROM blood_type WHERE code = ?', 'BOMBAY')).toBeNull();
+});
+
+test('an import leaves a standard blood type standard', async () => {
+  await repository().importMany({ create: [], update: [], bloodTypes: ['A+'] });
+
+  const db = await bloodDatabase.ready();
+  expect(await db.getFirstAsync('SELECT is_custom FROM blood_type WHERE code = ?', 'A+')).toEqual({ is_custom: 0 });
+});

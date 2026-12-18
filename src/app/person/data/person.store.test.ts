@@ -3,6 +3,7 @@ import { expect, test, vi } from 'vitest';
 import type { NewPersonModel, PersonModel } from '../model/person.model.ts';
 import { PersonRepository } from './person.repository.ts';
 import { PersonStore } from './person.store.ts';
+import type { ImportPlan } from '../../transfer/model/transfer.model.ts';
 
 /** A repository that keeps its rows in memory, so the store is tested without SQLite. */
 class FakePersonRepository extends PersonRepository {
@@ -38,6 +39,15 @@ class FakePersonRepository extends PersonRepository {
 
   async remove(id: string): Promise<void> {
     this.rows.delete(id);
+  }
+
+  async removeAll(): Promise<void> {
+    this.rows.clear();
+  }
+
+  async importMany(plan: ImportPlan): Promise<void> {
+    for (const input of plan.create) await this.create(input);
+    for (const { id, changes } of plan.update) await this.update(id, changes);
   }
 }
 
@@ -193,4 +203,28 @@ test('asks the repository for a person that is not loaded', async () => {
 
   expect(await store.get('1')).toMatchObject({ name: 'Ana' });
   expect(await store.get('missing')).toBeNull();
+});
+
+test('removes everyone', async () => {
+  const store = storeWith(new FakePersonRepository([person('1', 'Ana'), person('2', 'Beto')]));
+  await store.load();
+
+  await store.removeAll();
+
+  expect(store.persons()).toEqual([]);
+  expect(store.empty()).toBe(true);
+});
+
+test('shows an import as soon as it is saved: the new ones and the changed ones', async () => {
+  const store = storeWith(new FakePersonRepository([person('1', 'Beto')]));
+  await store.load();
+
+  await store.importMany({
+    create: [newPerson('Ana')],
+    update: [{ id: '1', changes: { ...newPerson('Beto'), bloodTypeCode: 'AB+' } }],
+    bloodTypes: [],
+  });
+
+  expect(names(store)).toEqual(['Ana', 'Beto']);
+  expect(store.persons()[1].bloodTypeCode).toBe('AB+');
 });
