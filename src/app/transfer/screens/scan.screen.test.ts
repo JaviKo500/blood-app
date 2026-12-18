@@ -56,6 +56,13 @@ test('reads only QR codes, with the back camera', async () => {
   expect(camera.props['barcodeScannerSettings']).toEqual({ barcodeTypes: ['qr'] });
 });
 
+test('waits for a code: nothing is received and no review opens by itself', async () => {
+  const { navigation, session } = await setup('granted', { base: '/settings' });
+
+  expect(session.received()).toEqual([]);
+  expect(navigation.replace).not.toHaveBeenCalled();
+});
+
 test('a single code goes straight to the review, in the stack it was opened in', async () => {
   const { navigation, session, see } = await setup('granted', { base: '/settings' });
 

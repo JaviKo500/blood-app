@@ -139,12 +139,6 @@ export class ScanScreen implements OnInit {
 
    ngOnInit(): void {
       void this.access.check();
-      /*TEMP*/ if (this.base() === '/settings') { this.session.received.set([
-         { name: 'Lucía', lastName: 'Vintimilla Mora', dni: '0101010101', bloodTypeCode: 'RH NULO', phone: '0990001112' },
-         { name: 'Tomás', lastName: 'Gutierrez', dni: '0102020202', bloodTypeCode: 'B+' },
-         { name: 'Ana Lucía', lastName: 'Pérez Cordero', dni: '0103344556', bloodTypeCode: 'A+', phone: '0998877665', email: 'ana.perez@example.com' },
-         { name: 'Diego', lastName: 'Urgiles', dni: '0104455667', bloodTypeCode: 'A-' },
-      ]); void this.navigation.replace([this.base(), 'scan', 'review']); } /*TEMP*/
    }
 
    protected allow(): void {
