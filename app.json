@@ -23,6 +23,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.javiko.tipomas",
+      "allowBackup": false,
       "versionCode": 1
     },
     "scheme": "bloodapp",
