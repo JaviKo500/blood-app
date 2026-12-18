@@ -1,9 +1,28 @@
+import { Crypto } from '@ng-native/expo/crypto';
+import { openDatabasesWith } from '@ng-native/expo/database';
 import { Haptics } from '@ng-native/expo/haptics';
 import { NativeNavigation } from '@ng-native/router';
-import { render, screen, userEvent } from '@ng-native/testing';
-import { expect, test, vi } from 'vitest';
+import { injectService, memoryDatabase, render, screen, userEvent } from '@ng-native/testing';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { PersonFormScreen } from './person.form.screen.ts';
 import { appConfig } from '../../app.config.ts';
+import { SqliteBloodTypeRepository } from '../../blood-type/data/sqlite-blood-type.repository.ts';
+import { bloodDatabase } from '../../core/data/app.database.ts';
+import { SqlitePersonRepository } from '../data/sqlite-person.repository.ts';
+
+let restore: () => void;
+let ids = 0;
+
+// The form reads the blood types and saves the person: the real repositories, on a fresh
+// in-memory SQLite for every test.
+beforeEach(() => (restore = openDatabasesWith(() => memoryDatabase())));
+afterEach(async () => {
+  await bloodDatabase.close();
+  restore();
+});
+
+const crypto = { provide: Crypto.SOURCE, useValue: { randomUUID: () => `person-${++ids}` } };
+const persons = () => injectService(SqlitePersonRepository, { providers: [SqlitePersonRepository, crypto] });
 
 function setup() {
   const navigation = { push: vi.fn(async () => true), back: vi.fn() };
@@ -11,6 +30,7 @@ function setup() {
     ...appConfig.providers,
     { provide: NativeNavigation, useValue: navigation },
     { provide: Haptics.SOURCE, useValue: null },
+    crypto,
   ];
   return { navigation, providers };
 }
@@ -23,11 +43,29 @@ test('saves a new person once the required fields are filled', async () => {
   await user.type(screen.getByLabelText('Nombres'), 'Ana');
   await user.type(screen.getByLabelText('Apellidos'), 'Mesias');
   await user.type(screen.getByLabelText('Cédula'), '0105566038');
-  await user.press(screen.getByRole('radio', { name: 'Tipo de sangre O negativo' }));
+  await user.press(await screen.findByRole('radio', { name: 'Tipo de sangre O negativo' }));
   await user.press(screen.getByRole('button', { name: 'Guardar' }));
 
   expect(screen.getByRole('radio', { name: 'Tipo de sangre O negativo' }).props['accessibilityState']).toEqual({ checked: true });
   expect(navigation.back).toHaveBeenCalled();
+  expect(await persons().list()).toMatchObject([{ name: 'Ana', bloodTypeCode: 'O-' }]);
+});
+
+test('offers a blood type added in Ajustes and saves it', async () => {
+  await injectService(SqliteBloodTypeRepository, { providers: [SqliteBloodTypeRepository] }).create('BOMBAY');
+  const { navigation, providers } = setup();
+  await render(PersonFormScreen, { providers });
+  const user = userEvent.setup();
+
+  await user.type(screen.getByLabelText('Nombres'), 'Ana');
+  await user.type(screen.getByLabelText('Apellidos'), 'Mesias');
+  await user.type(screen.getByLabelText('Cédula'), '0105566038');
+  await user.press(await screen.findByRole('radio', { name: 'Tipo de sangre BOMBAY' }));
+  await user.press(screen.getByRole('button', { name: 'Guardar' }));
+
+  expect(screen.getAllByRole('radio')).toHaveLength(9);
+  expect(navigation.back).toHaveBeenCalled();
+  expect(await persons().list()).toMatchObject([{ bloodTypeCode: 'BOMBAY' }]);
 });
 
 test('says what is missing instead of saving', async () => {
@@ -53,11 +91,12 @@ test('asks for the ten digits of the cédula', async () => {
 });
 
 test('opens with the person filled in when editing', async () => {
+  const { id } = await persons().create({ name: 'Pablo Mesias', lastName: 'Gutierrez', dni: '0105566038', bloodTypeCode: 'AB-' });
   const { providers } = setup();
-  await render(PersonFormScreen, { providers, inputs: { id: '3' } });
+  await render(PersonFormScreen, { providers, inputs: { id } });
 
-  expect(screen.getByDisplayValue('Pablo Mesias')).toBeTruthy();
+  expect(await screen.findByDisplayValue('Pablo Mesias')).toBeTruthy();
   expect(screen.getByDisplayValue('0105566038')).toBeTruthy();
-  expect(screen.getByRole('radio', { name: 'Tipo de sangre A B negativo' }).props['accessibilityState']).toEqual({ checked: true });
+  expect((await screen.findByRole('radio', { name: 'Tipo de sangre A B negativo' })).props['accessibilityState']).toEqual({ checked: true });
   expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeTruthy();
 });

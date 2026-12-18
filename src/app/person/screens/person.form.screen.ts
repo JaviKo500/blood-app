@@ -11,6 +11,7 @@ import { bloodTypeGlyph, spokenBloodType } from "../components/person-list";
 import { PersonField } from "../components/person-field";
 import { NewPersonModel } from "../model/person.model";
 import { PersonStore } from "../data/person.store";
+import { BloodTypeStore } from "../../blood-type/data/blood-type.store";
 
 @Component({
    selector: 'person-form-screen',
@@ -98,7 +99,11 @@ import { PersonStore } from "../data/person.store";
                   <view accessibilityRole="radiogroup" accessibilityLabel="Tipo de sangre" class="gap-2">
                      @for (row of bloodRows(); track $index) {
                         <view class="flex-row gap-2">
-                           @for (type of row; track type) {
+                           @for (type of row; track $index) {
+                              @if (type === null) {
+                                 <!-- Keeps the cells of a short last row as wide as the others. -->
+                                 <view class="flex-1" />
+                              } @else {
                               <pressable
                                  accessibilityRole="radio"
                                  [accessibilityLabel]="spoken(type)"
@@ -109,9 +114,12 @@ import { PersonStore } from "../data/person.store";
                                     : 'border-transparent bg-control hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700'"
                                  class="min-h-14 flex-1 items-center justify-center rounded-xl border-2 transition-colors"
                               >
+                                 <!-- One line, shrinking to fit: a custom type can be longer than "AB−". -->
                                  <text
+                                    [numberOfLines]="1"
+                                    adjustsFontSizeToFit
                                     [class]="data().bloodTypeCode === type ? 'text-red-700 dark:text-red-300' : 'text-black dark:text-neutral-50'"
-                                    class="text-xl font-semibold"
+                                    class="px-1 text-xl font-semibold"
                                  >{{ glyph(type) }}</text>
                                  @if (data().bloodTypeCode === type) {
                                     <view class="absolute top-1 right-1">
@@ -119,6 +127,7 @@ import { PersonStore } from "../data/person.store";
                                     </view>
                                  }
                               </pressable>
+                              }
                            }
                         </view>
                      }
@@ -204,6 +213,7 @@ export class PersonFormScreen implements OnInit {
    private readonly accessibility = inject(Accessibility);
    private readonly scheme = inject(ColorScheme);
    private readonly store = inject(PersonStore);
+   private readonly bloodTypes = inject(BloodTypeStore);
   
    protected readonly android = nativePlatform() === 'android';
 
@@ -226,10 +236,15 @@ export class PersonFormScreen implements OnInit {
    /** Which field has the keyboard, for its crimson ring. */
    protected readonly focused = signal<string | null>(null);
 
-   /** Four to a row; two from the accessibility text sizes, where "AB−" no longer fits a quarter. */
+   /**
+    * The standard types and the ones added in Ajustes, four to a row; two from the accessibility
+    * text sizes, where "AB−" no longer fits a quarter. A short last row is filled with nulls.
+    */
    protected readonly bloodRows = computed(() => {
       const perRow = this.accessibility.fontScale() >= STACK_FONT_SCALE ? 2 : 4;
-      return Array.from({ length: BLOOD_TYPES.length / perRow }, (_, i) => BLOOD_TYPES.slice(i * perRow, (i + 1) * perRow));
+      const codes: (string | null)[] = this.bloodTypes.types().map(type => type.code);
+      while (codes.length % perRow) codes.push(null);
+      return Array.from({ length: codes.length / perRow }, (_, i) => codes.slice(i * perRow, (i + 1) * perRow));
    });
 
    protected readonly placeholderColor = computed(() => this.scheme.current() === 'dark' ? '#a3a3a3' : '#6b6b6b');
@@ -239,6 +254,7 @@ export class PersonFormScreen implements OnInit {
    protected readonly spoken = (type: string) => `Tipo de sangre ${spokenBloodType(type)}`;
 
    async ngOnInit(): Promise<void> {
+      void this.bloodTypes.load();
       const id = this.id();
       if (!id) return;
       const person = await this.store.get(id);
@@ -282,5 +298,4 @@ export class PersonFormScreen implements OnInit {
 
 type PersonFormModel = Required<NewPersonModel>;
 
-const BLOOD_TYPES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const STACK_FONT_SCALE = 1.6;
