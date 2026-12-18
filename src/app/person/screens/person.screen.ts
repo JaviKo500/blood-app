@@ -153,15 +153,25 @@ import { PersonStore } from '../data/person.store';
          }
       </scroll-view>
       <app-bar title="Ficha" [largeTitle]="false" [tabBarHidden]="true">
-         <pressable
-            appBarRight
-            accessibilityRole="button"
-            accessibilityLabel="Editar persona"
-            class="size-11 android:size-12 items-center justify-center rounded-full transition-colors hover:bg-black/5 dark:hover:bg-white/10"
-            (press)="edit()"
-         >
-            <ng-icon name="lucidePencil" class="text-black dark:text-neutral-50" size="22"/>
-         </pressable>
+         <view appBarRight class="flex-row items-center">
+            <pressable
+               accessibilityRole="button"
+               accessibilityLabel="Compartir persona"
+               accessibilityHint="Muestra un código QR para copiarla a otro teléfono"
+               class="size-11 android:size-12 items-center justify-center rounded-full transition-colors hover:bg-black/5 dark:hover:bg-white/10"
+               (press)="share()"
+            >
+               <ng-icon name="lucideQrCode" class="text-black dark:text-neutral-50" size="22"/>
+            </pressable>
+            <pressable
+               accessibilityRole="button"
+               accessibilityLabel="Editar persona"
+               class="size-11 android:size-12 items-center justify-center rounded-full transition-colors hover:bg-black/5 dark:hover:bg-white/10"
+               (press)="edit()"
+            >
+               <ng-icon name="lucidePencil" class="text-black dark:text-neutral-50" size="22"/>
+            </pressable>
+         </view>
       </app-bar>
    `,
    host: { style: 'flex: 1' },
@@ -213,6 +223,10 @@ export class PersonScreen implements OnInit{
 
    protected open(url: string): void {
       this.links.open(url);
+   }
+
+   protected share(): void {
+      void this.navigation.push(['/home/person', this.person()?.id.toString(), 'share']);
    }
 
    protected edit(): void {

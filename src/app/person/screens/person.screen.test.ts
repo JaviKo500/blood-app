@@ -1,3 +1,4 @@
+import type { EnvironmentProviders, Provider } from '@angular/core';
 import { Dialogs } from '@ng-native/device';
 import { Clipboard } from '@ng-native/expo/clipboard';
 import { Haptics } from '@ng-native/expo/haptics';
@@ -6,6 +7,17 @@ import { render, screen, userEvent } from '@ng-native/testing';
 import { expect, test, vi } from 'vitest';
 import { groupDni, PersonScreen } from './person.screen.ts';
 import { appConfig } from '../../app.config.ts';
+import { pablo, seedPersons, useMemoryDatabase } from '../../testing/database.ts';
+
+useMemoryDatabase();
+
+/** The screen with Pablo's ficha open, once it has read him from the database. */
+async function open(providers: (Provider | EnvironmentProviders)[]) {
+  const [person] = await seedPersons([pablo]);
+  const result = await render(PersonScreen, { providers, inputs: { id: person.id } });
+  await screen.findByRole('button', { name: 'Eliminar persona' });
+  return result;
+}
 
 function setup(agrees = false) {
   const confirm = vi.fn(async () => agrees);
@@ -23,7 +35,7 @@ function setup(agrees = false) {
 
 test('reads the blood type and the cédula first', async () => {
   const { providers } = setup();
-  await render(PersonScreen, { providers });
+  await open(providers);
 
   expect(screen.getByLabelText('Tipo de sangre A B negativo')).toBeTruthy();
   expect(screen.getByText('010 556 6038')).toBeTruthy();
@@ -31,7 +43,7 @@ test('reads the blood type and the cédula first', async () => {
 
 test('copies the cédula as digits when it is pressed', async () => {
   const { pasteboard, providers } = setup();
-  await render(PersonScreen, { providers });
+  await open(providers);
 
   await userEvent.setup().press(screen.getByRole('button', { name: /^Cédula/ }));
 
@@ -41,16 +53,25 @@ test('copies the cédula as digits when it is pressed', async () => {
 
 test('opens the edit form', async () => {
   const { navigation, providers } = setup();
-  await render(PersonScreen, { providers });
+  await open(providers);
 
   await userEvent.setup().press(screen.getByRole('button', { name: 'Editar persona' }));
 
-  expect(navigation.push).toHaveBeenCalledWith(['/home/person', '3', 'edit']);
+  expect(navigation.push).toHaveBeenCalledWith(['/home/person', 'p1', 'edit']);
+});
+
+test('opens the code that shares the person', async () => {
+  const { navigation, providers } = setup();
+  await open(providers);
+
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Compartir persona' }));
+
+  expect(navigation.push).toHaveBeenCalledWith(['/home/person', 'p1', 'share']);
 });
 
 test('asks before deleting the person', async () => {
   const { confirm, navigation, providers } = setup(false);
-  await render(PersonScreen, { providers });
+  await open(providers);
 
   await userEvent.setup().press(screen.getByRole('button', { name: 'Eliminar persona' }));
 

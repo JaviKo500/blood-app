@@ -30,15 +30,25 @@ import { PersonStore } from "../../person/data/person.store";
          }
       </scroll-view>
       <app-bar title="Personas">
-         <pressable
-            appBarRight
-            accessibilityRole="button"
-            accessibilityLabel="Añadir persona"
-            class="size-11 android:size-12 items-center justify-center rounded-full transition-colors hover:bg-black/5 dark:hover:bg-white/10"
-            (press)="add()"
-         >
-            <ng-icon name="lucidePlus" class="text-black dark:text-neutral-50" size="24"/>
-         </pressable>
+         <view appBarRight class="flex-row items-center">
+            <pressable
+               accessibilityRole="button"
+               accessibilityLabel="Escanear código"
+               accessibilityHint="Recibe personas desde el código QR de otro teléfono"
+               class="size-11 android:size-12 items-center justify-center rounded-full transition-colors hover:bg-black/5 dark:hover:bg-white/10"
+               (press)="scan()"
+            >
+               <ng-icon name="lucideScanLine" class="text-black dark:text-neutral-50" size="22"/>
+            </pressable>
+            <pressable
+               accessibilityRole="button"
+               accessibilityLabel="Añadir persona"
+               class="size-11 android:size-12 items-center justify-center rounded-full transition-colors hover:bg-black/5 dark:hover:bg-white/10"
+               (press)="add()"
+            >
+               <ng-icon name="lucidePlus" class="text-black dark:text-neutral-50" size="24"/>
+            </pressable>
+         </view>
       </app-bar>
    `,
    host: { style: 'flex: 1' },
@@ -56,6 +66,10 @@ export class HomeScreen implements OnInit{
 
    protected add() {
       void this.navigation.push(['/home/person/new']);
+   }
+
+   protected scan() {
+      void this.navigation.push(['/home/scan']);
    }
 
    protected openPerson(person: PersonModel) {
