@@ -10,7 +10,7 @@ test('boots on the home screen', async () => {
   await seedPersons([pablo, javiko]);
   await render(App, { providers: appConfig.providers });
 
-  expect(await screen.findByRole('button', { name: 'Añadir persona' })).toBeTruthy();
+  expect(await screen.findByRole('button', { name: 'Agregar persona' })).toBeTruthy();
   expect(await screen.findAllByRole('button', { name: /Gutierrez/ })).toHaveLength(2);
 });
 

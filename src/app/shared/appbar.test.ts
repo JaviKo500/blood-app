@@ -10,7 +10,7 @@ useMemoryDatabase();
 test('draws the actions the screen projects into the app bar', async () => {
   await render(HomeScreen, { providers: appConfig.providers });
 
-  expect(screen.getByRole('button', { name: 'Añadir persona' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Agregar persona' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Escanear código' })).toBeTruthy();
 });
 
