@@ -23,7 +23,7 @@ Dos pestañas, cada una con su pila nativa (`src/app/app.routes.ts`):
 | `/home/person/:id/share` | `ShareQrScreen` | QR de una sola persona |
 | `/home/scan`, `/settings/scan` | `ScanScreen` | Cámara que lee los códigos de otro teléfono |
 | `/home/scan/review`, `/settings/scan/review` | `ReviewScreen` | Revisa lo leído antes de guardar |
-| `/settings` | `SettingsScreen` | Tema, tipos de sangre, copiar a otro teléfono, compartir la app, borrar todo |
+| `/settings` | `SettingsScreen` | Tema, tipos de sangre, copiar a otro teléfono, bloqueo y protección, compartir la app, borrar todo |
 | `/settings/app` | `ShareAppScreen` | QR y enlace para descargar la app (`DOWNLOAD_URL`) |
 | `/settings/share` | `ShareSelectScreen` | Elegir a quién compartir |
 | `/settings/share/qr` | `ShareQrScreen` | Los QR numerados de las personas elegidas |
@@ -38,17 +38,19 @@ src/
   main.ts                  registra vistas nativas (Expo UI, ui-text-button, expo-camera) y monta App
   styles.css               Tailwind v4 + tokens propios: brand, brand-light, control, ink-muted
   app/
-    app.ts                 raíz: safe-area-provider + native-stack-outlet; restaura el tema
+    app.ts                 raíz: safe-area-provider + native-stack-outlet; restaura el tema y pone la cubierta de bloqueo
     app.config.ts          router, provideDataSource('sqlite') y los iconos lucide registrados
     app.routes.ts          todas las rutas, con loadComponent
     core/data/             app.database.ts (esquema y migraciones), provide-data-source.ts
     shared/                *.shared.ts: app-bar (con búsqueda), pestañas, tema, diálogo de confirmación, casilla
     testing/database.ts    useMemoryDatabase(), seedPersons() y personas de ejemplo para tests
+    testing/lock.ts        fakePhone(): almacenamiento, aviso biométrico y estado de la app para tests
     home/                  home.stack.ts + screens/
     settings/              settings.stack.ts + screens/
     person/                model/ data/ components/ screens/
     blood-type/            model/ data/
     transfer/              model/ data/ components/ screens/   (copia por QR)
+    lock/                  model/ data/ components/   (bloqueo biométrico)
 assets/                    icono y splash en PNG; assets/svg/ son sus fuentes
 plugins/                   config plugins de Expo propios (firma del release de Android)
 scripts/build-apk.js       npm run apk: el APK firmado, en dist/
@@ -111,6 +113,22 @@ Las pantallas hablan con los **stores**, nunca con un repositorio ni con la base
 - Nada se guarda antes de `ReviewScreen`, y una persona que ya existe no cambia salvo que el
   usuario active "Actualizar" para ella.
 
+### Privacidad (`lock/`)
+
+- `data/lock.store.ts`: las dos opciones de Ajustes, apagadas por defecto y guardadas en async
+  storage (`lock.open`, `lock.actions`). `atOpen` pide huella, rostro o código del teléfono al
+  abrir y al volver tras `RELOCK_MS` en segundo plano; `forActions` lo pide antes de mostrar un QR
+  o de borrar. Activar o desactivar cualquiera exige pasar el aviso.
+- Una acción sensible nueva llama a `await lock.confirm('Confirma que eres tú para ...')` y no
+  sigue si responde `false`.
+- `components/lock-cover.ts` tapa la app desde `app.ts` sin desmontar las pantallas de debajo.
+- Un teléfono sin bloqueo de pantalla no puede activar las opciones, y si lo pierde después la app
+  abre: los datos no tienen otra copia.
+- `privateScreen()` (`shared/private-screen.shared.ts`), llamado en el constructor de `PersonScreen`
+  y `ShareQrScreen`, las deja fuera de capturas, grabaciones y recientes mientras están abiertas.
+  El resto de la app sí se puede capturar. `app.json` desactiva el backup de Android
+  (`allowBackup: false`).
+
 ## Convenciones del código
 
 - Componentes standalone con plantilla en línea, clases Tailwind y `host: { style: 'flex: 1' }`
@@ -148,7 +166,8 @@ Las pantallas hablan con los **stores**, nunca con un repositorio ni con la base
   (SQLite real en memoria, con las migraciones) y `seedPersons([pablo, javiko])`.
 - Stores: repositorio falso en memoria, pasado como provider.
 - Pantallas: `render(Pantalla, { inputs, providers: [...appConfig.providers, ...] })`, con dobles
-  para lo nativo (`NativeNavigation`, `Haptics.SOURCE`, `Dialogs`, `CAMERA_ACCESS`). Se consulta
+  para lo nativo (`NativeNavigation`, `Haptics.SOURCE`, `Dialogs`, `CAMERA_ACCESS`, y
+  `fakePhone().providers` cuando el bloqueo importa). Se consulta
   por rol y nombre accesible, como lo haría un lector de pantalla.
 - La cámara se simula emitiendo el evento nativo: `fabric.emit(camara, 'topBarcodeScanned', { data })`.
 - Código nuevo llega con su test. Los nombres de test describen el comportamiento en inglés
