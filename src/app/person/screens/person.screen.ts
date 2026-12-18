@@ -11,6 +11,7 @@ import { ConfirmDialog } from "../../shared/confirm-dialog.shared";
 import { bloodTypeGlyph, spokenBloodType } from "../components/person-list";
 import { PersonStore } from '../data/person.store';
 import { LockStore } from '../../lock/data/lock.store';
+import { privateScreen } from '../../shared/private-screen.shared';
 
 @Component({
    selector: 'person-screen',
@@ -195,6 +196,10 @@ export class PersonScreen implements OnInit{
    protected readonly stacked = computed(() => this.accessibility.fontScale() >= STACK_FONT_SCALE);
 
    readonly id = input<string>();
+
+   constructor() {
+      privateScreen();
+   }
 
    protected readonly person = computed(() =>
       this.store.persons().find(p => p.id === this.id()) ?? null

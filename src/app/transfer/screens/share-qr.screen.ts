@@ -8,6 +8,7 @@ import { nativePlatform } from "@ng-native/fabric";
 import { NgIcon } from "@ng-native/icons";
 import { TabSafeAreaView } from "@ng-native/router";
 import { AppBar } from "../../shared/appbar.shared";
+import { privateScreen } from "../../shared/private-screen.shared";
 import { PersonStore } from "../../person/data/person.store";
 import { PersonModel } from "../../person/model/person.model";
 import { encodePages, newSetId } from "../data/transfer.codec";
@@ -156,6 +157,11 @@ export class ShareQrScreen implements OnInit {
    private readonly keepAwake = inject(KeepAwake);
    private readonly brightness = inject(Brightness);
    private readonly destroyRef = inject(DestroyRef);
+
+   constructor() {
+      // A photo of the code is the data itself, in plain text.
+      privateScreen();
+   }
 
    ngOnInit(): void {
       if (!this.store.persons().length) void this.store.load();

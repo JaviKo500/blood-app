@@ -2,6 +2,7 @@ import type { EnvironmentProviders, Provider } from '@angular/core';
 import { Dialogs } from '@ng-native/device';
 import { Clipboard } from '@ng-native/expo/clipboard';
 import { Haptics } from '@ng-native/expo/haptics';
+import { ScreenCapture } from '@ng-native/expo/screen-capture';
 import { NativeNavigation } from '@ng-native/router';
 import { render, screen, userEvent } from '@ng-native/testing';
 import { expect, test, vi } from 'vitest';
@@ -136,4 +137,21 @@ test('shows no code and deletes nobody until the owner confirms it is them', asy
   await user.press(screen.getByRole('button', { name: 'Compartir persona' }));
 
   await vi.waitFor(() => expect(navigation.push).toHaveBeenCalledWith(['/home/person', 'p1', 'share']));
+});
+
+test('keeps the ficha out of screenshots while it is open', async () => {
+  const capture = {
+    preventScreenCaptureAsync: vi.fn(async () => {}),
+    allowScreenCaptureAsync: vi.fn(async () => {}),
+    addScreenshotListener: () => ({ remove() {} }),
+  };
+  const { providers } = setup();
+  const { fixture } = await open([...providers, { provide: ScreenCapture.SOURCE, useValue: capture }]);
+
+  expect(capture.preventScreenCaptureAsync).toHaveBeenCalledWith('private-screen');
+  expect(capture.allowScreenCaptureAsync).not.toHaveBeenCalled();
+
+  fixture.componentRef.destroy();
+
+  await vi.waitFor(() => expect(capture.allowScreenCaptureAsync).toHaveBeenCalledWith('private-screen'));
 });

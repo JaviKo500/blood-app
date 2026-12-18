@@ -1,6 +1,7 @@
 import { Brightness } from '@ng-native/expo/brightness';
 import { Haptics } from '@ng-native/expo/haptics';
 import { KeepAwake } from '@ng-native/expo/keep-awake';
+import { ScreenCapture } from '@ng-native/expo/screen-capture';
 import { NativeNavigation } from '@ng-native/router';
 import { render, screen, userEvent, type FakeFabricNode } from '@ng-native/testing';
 import { expect, test, vi } from 'vitest';
@@ -156,4 +157,17 @@ test('shows the codes only to who confirms it is them, once the protection is on
   await user.press(screen.getByRole('button', { name: 'Mostrar código QR' }));
 
   await vi.waitFor(() => expect(navigation.push).toHaveBeenCalledWith(['/settings/share/qr']));
+});
+
+test('keeps the codes out of screenshots', async () => {
+  const [saved] = await seedPersons([pablo]);
+  const capture = {
+    preventScreenCaptureAsync: vi.fn(async () => {}),
+    allowScreenCaptureAsync: vi.fn(async () => {}),
+    addScreenshotListener: () => ({ remove() {} }),
+  };
+  const { providers } = setup();
+  await render(ShareQrScreen, { providers: [...providers, { provide: ScreenCapture.SOURCE, useValue: capture }], inputs: { id: saved.id } });
+
+  expect(capture.preventScreenCaptureAsync).toHaveBeenCalledWith('private-screen');
 });
