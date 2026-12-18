@@ -20,6 +20,11 @@ import {
    lucideIdCard,
    lucideCircleAlert,
    lucideDroplet,
+   lucideQrCode,
+   lucideScanLine,
+   lucideChevronLeft,
+   lucideEye,
+   lucideCamera,
 } from '@ng-icons/lucide';
 
 import { routes } from "./app.routes";
@@ -47,6 +52,11 @@ export const appConfig = {
          lucideIdCard,
          lucideCircleAlert,
          lucideDroplet,
+         lucideQrCode,
+         lucideScanLine,
+         lucideChevronLeft,
+         lucideEye,
+         lucideCamera,
       }),
    ],
 };

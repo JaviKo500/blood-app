@@ -18,6 +18,15 @@ export const routes: Routes = [
                   loadComponent: () => import('./home/screens/home.screen').then( m => m.HomeScreen ),
                },
                {
+                  path: 'scan',
+                  data: { base: '/home' },
+                  loadComponent: () => import('./transfer/screens/scan.screen').then( m => m.ScanScreen ),
+               },
+               {
+                  path: 'scan/review',
+                  loadComponent: () => import('./transfer/screens/review.screen').then( m => m.ReviewScreen ),
+               },
+               {
                   path: 'person/new',
                   loadComponent: () => import('./person/screens/person.form.screen').then( m => m.PersonFormScreen ),
                },
@@ -25,7 +34,11 @@ export const routes: Routes = [
                   path: 'person/:id/edit',
                   loadComponent: () => import('./person/screens/person.form.screen').then( m => m.PersonFormScreen ),
                },
-                              {
+               {
+                  path: 'person/:id/share',
+                  loadComponent: () => import('./transfer/screens/share-qr.screen').then( m => m.ShareQrScreen ),
+               },
+               {
                   path: 'person/:id',
                   loadComponent: () => import('./person/screens/person.screen').then( m => m.PersonScreen ),
                },
@@ -42,6 +55,23 @@ export const routes: Routes = [
                {
                   path: 'blood-types',
                   loadComponent: () => import('./settings/screens/blood-types.screen').then( m => m.BloodTypesScreen ),
+               },
+               {
+                  path: 'share',
+                  loadComponent: () => import('./transfer/screens/share-select.screen').then( m => m.ShareSelectScreen ),
+               },
+               {
+                  path: 'share/qr',
+                  loadComponent: () => import('./transfer/screens/share-qr.screen').then( m => m.ShareQrScreen ),
+               },
+               {
+                  path: 'scan',
+                  data: { base: '/settings' },
+                  loadComponent: () => import('./transfer/screens/scan.screen').then( m => m.ScanScreen ),
+               },
+               {
+                  path: 'scan/review',
+                  loadComponent: () => import('./transfer/screens/review.screen').then( m => m.ReviewScreen ),
                },
             ]
          }
