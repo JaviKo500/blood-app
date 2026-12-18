@@ -6,7 +6,7 @@ import { AppRegistry, Image, Platform, processColor } from 'react-native';
 import { mount } from '@ng-native/platform';
 import { currentConditions, deviceTokens, watchConditions } from '@ng-native/device';
 import { getFabricUIManager, registerPlatformComponents } from '@ng-native/fabric';
-import { registerExpoUiViews, registerExpoView } from '@ng-native/expo';
+import { registerExpoUiViews, registerExpoView, registerExpoViews } from '@ng-native/expo';
 import { App } from './app/app.ts';
 import { appConfig } from './app/app.config.ts';
 
@@ -17,6 +17,9 @@ registerExpoUiViews(Platform.OS);
 if (Platform.OS === 'android') {
   registerExpoView('ui-text-button', 'ExpoUI', { viewName: 'TextButton', yieldsToComponents: true });
 }
+
+// The camera that reads another phone's QR code, in "Escanear".
+registerExpoViews('expo-camera');
 
 AppRegistry.registerRunnable('main', ({ rootTag }) => {
   const app = mount(Number(rootTag), App, getFabricUIManager(), {

@@ -35,6 +35,13 @@
       "expo-status-bar",
       "expo-sqlite",
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Tipo+ usa la cámara para leer el código QR que muestra otro teléfono.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
